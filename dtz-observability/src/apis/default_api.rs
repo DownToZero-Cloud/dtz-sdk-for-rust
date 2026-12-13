@@ -118,6 +118,7 @@ pub enum PostMetricError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PostPrometheusError {
+    Status400(),
     UnknownValue(serde_json::Value),
 }
 
@@ -132,6 +133,16 @@ pub enum QueryLogActivityError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum QueryLogsError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_metrics`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryMetricsError {
+    Status400(),
+    Status401(),
+    Status503(),
     UnknownValue(serde_json::Value),
 }
 
@@ -664,6 +675,48 @@ pub async fn query_logs(configuration: &Configuration, query_logs_request: Optio
     } else {
         let content = resp.text().await?;
         let entity: Option<QueryLogsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+/// Returns the rows of one metric of the caller's context whose interval ended in the given time range, oldest first, as they were posted. A page holds at most `limit` rows; `next` of the answer is handed back as `after` for the following page.
+pub async fn query_metrics(configuration: &Configuration, metric_query_request: models::MetricQueryRequest) -> Result<models::MetricQueryResponse, Error<QueryMetricsError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_body_metric_query_request = metric_query_request;
+
+    let uri_str = format!("{}/metric/query", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    req_builder = req_builder.json(&p_body_metric_query_request);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::MetricQueryResponse`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::MetricQueryResponse`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryMetricsError> = serde_json::from_str(&content).ok();
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }

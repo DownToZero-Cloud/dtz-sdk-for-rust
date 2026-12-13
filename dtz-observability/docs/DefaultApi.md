@@ -19,6 +19,7 @@ Method | HTTP request | Description
 [**post_prometheus**](DefaultApi.md#post_prometheus) | **POST** /prometheus | Push endpoint for prometheus data.
 [**query_log_activity**](DefaultApi.md#query_log_activity) | **POST** /log/activity | get log activity over time filtered
 [**query_logs**](DefaultApi.md#query_logs) | **POST** /log | query logs
+[**query_metrics**](DefaultApi.md#query_metrics) | **POST** /metric/query | read the stored rows of one metric
 
 
 
@@ -402,6 +403,36 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**Vec<models::DtzLogsInner>**](DtzLogs_inner.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## query_metrics
+
+> models::MetricQueryResponse query_metrics(metric_query_request)
+read the stored rows of one metric
+
+Returns the rows of one metric of the caller's context whose interval ended in the given time range, oldest first, as they were posted. A page holds at most `limit` rows; `next` of the answer is handed back as `after` for the following page.
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**metric_query_request** | [**MetricQueryRequest**](MetricQueryRequest.md) | metric query | [required] |
+
+### Return type
+
+[**models::MetricQueryResponse**](MetricQueryResponse.md)
 
 ### Authorization
 

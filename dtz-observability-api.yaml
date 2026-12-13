@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Observability
-  version: 2.0.5
+  version: 2.0.6
   description: a generated client for the DTZ Observability API
   license:
     name: Apache 2.0
@@ -190,6 +190,35 @@ paths:
       responses:
         "200":
           description: success
+  /metric/query:
+    post:
+      summary: read the stored rows of one metric
+      description: >-
+        Returns the rows of one metric of the caller's context whose interval
+        ended in the given time range, oldest first, as they were posted.
+        A page holds at most `limit` rows; `next` of the answer is handed back
+        as `after` for the following page.
+      operationId: queryMetrics
+      requestBody:
+        description: metric query
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricQueryRequest'
+      responses:
+        "200":
+          description: one page of rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricQueryResponse'
+        "400":
+          description: the request is outside the bounds of the route, the body says why
+        "401":
+          description: not authorized
+        "503":
+          description: the query took too long
   /prometheus:
     post:
       summary: Push endpoint for prometheus data.
@@ -203,6 +232,8 @@ paths:
       responses:
         "200":
           description: success
+        "400":
+          description: payload could not be parsed as prometheus text format
   /prometheus/api/v1/label/{label}/values:
     get:
       summary: list all available values for one labels
@@ -328,6 +359,49 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/DtzMetric'
+    MetricQueryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: name of the metric
+        start:
+          type: string
+          format: date-time
+          description: rows whose interval ended at or after this moment
+        end:
+          type: string
+          format: date-time
+          description: and before this moment; at most 31 days after `start`
+        attributes:
+          type: object
+          description: attributes a row has to carry with exactly these values
+          additionalProperties:
+            type: string
+        limit:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 10000
+          default: 1000
+          description: rows per page
+        after:
+          type: string
+          description: the `next` of the page before
+      required:
+        - name
+        - start
+        - end
+    MetricQueryResponse:
+      type: object
+      properties:
+        metrics:
+          $ref: '#/components/schemas/DtzMetrics'
+        next:
+          type: string
+          description: cursor of the following page, absent after the last page
+      required:
+        - metrics
     DtzMetric:
       type: object
       properties:
