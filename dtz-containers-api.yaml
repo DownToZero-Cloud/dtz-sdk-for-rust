@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Containers
-  version: 2.2.8
+  version: 2.2.9
   description: a generated client for the DTZ Containers API
   license:
     name: Apache 2.0
@@ -685,6 +685,11 @@ components:
           type: boolean
           default: true
           description: whether the container receives the workload token of its context as DTZ_ACCESS_TOKEN at start. a service that reads the token from the credential service of its node sets this to false and is no longer replaced before that token expires
+        maxInstances:
+          type: integer
+          format: int32
+          minimum: 1
+          description: highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
       required:
         - contextId
         - serviceId
@@ -756,6 +761,11 @@ components:
           type: boolean
           default: true
           description: whether the container receives the workload token of its context as DTZ_ACCESS_TOKEN at start. a service that reads the token from the credential service of its node sets this to false and is no longer replaced before that token expires
+        maxInstances:
+          type: integer
+          format: int32
+          minimum: 1
+          description: highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
       required:
         - enabled
         - prefix
@@ -827,6 +837,11 @@ components:
           type: boolean
           default: true
           description: whether the container receives the workload token of its context as DTZ_ACCESS_TOKEN at start. a service that reads the token from the credential service of its node sets this to false and is no longer replaced before that token expires
+        maxInstances:
+          type: integer
+          format: int32
+          minimum: 1
+          description: highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
       required:
         - enabled
         - prefix

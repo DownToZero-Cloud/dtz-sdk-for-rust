@@ -52,6 +52,9 @@ pub struct Service {
     /// whether the container receives the workload token of its context as DTZ_ACCESS_TOKEN at start. a service that reads the token from the credential service of its node sets this to false and is no longer replaced before that token expires
     #[serde(rename = "identityTokenInEnv", skip_serializing_if = "Option::is_none")]
     pub identity_token_in_env: Option<bool>,
+    /// highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
+    #[serde(rename = "maxInstances", skip_serializing_if = "Option::is_none")]
+    pub max_instances: Option<i32>,
 }
 
 impl Service {
@@ -74,6 +77,7 @@ impl Service {
             login: None,
             mounts: None,
             identity_token_in_env: None,
+            max_instances: None,
         }
     }
 }

@@ -31,8 +31,9 @@ pub struct IngressResponse {
     pub container: Option<Box<models::Container>>,
     #[serde(rename = "staticContent", skip_serializing_if = "Option::is_none")]
     pub static_content: Option<Box<models::StaticContent>>,
-    #[serde(rename = "singletonProcessor", skip_serializing_if = "Option::is_none")]
-    pub singleton_processor: Option<bool>,
+    /// highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
+    #[serde(rename = "maxInstances", skip_serializing_if = "Option::is_none")]
+    pub max_instances: Option<i32>,
     /// source artifact that this ingress is attached to
     #[serde(rename = "sourceId", skip_serializing_if = "Option::is_none")]
     pub source_id: Option<String>,
@@ -49,7 +50,7 @@ impl IngressResponse {
             rewrite: None,
             container: None,
             static_content: None,
-            singleton_processor: None,
+            max_instances: None,
             source_id: None,
         }
     }

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Core Api
-  version: 2.3.7
+  version: 2.3.8
   description: a generated client for the DTZ Core API
   license:
     name: Apache 2.0
@@ -317,6 +317,11 @@ paths:
                 $ref: '#/components/schemas/PullTaskResponse'
         "204":
           description: nothing found
+          headers:
+            Retry-After:
+              description: seconds until the next task is expected to be due, the puller does not need to ask again before
+              schema:
+                type: integer
   /task/{task_id}:
     post:
       summary: create task for async execution
@@ -445,7 +450,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/IngressResponse'
         "400":
-          description: domain is not a host name, or its A and AAAA records are not the ones of dtz.rocks
+          description: domain is not a host name, its A and AAAA records are not the ones of dtz.rocks, or maxInstances is below 1
         "403":
           description: domain is owned by another context, or it lies inside a zone of the platform (dtz.rocks, dtz.dev) and is not a host of the calling context
         "503":
@@ -547,7 +552,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/IngressResponse'
         "400":
-          description: domain is not a host name, or its A and AAAA records are not the ones of dtz.rocks
+          description: domain is not a host name, its A and AAAA records are not the ones of dtz.rocks, or maxInstances is below 1
         "403":
           description: domain is owned by another context, or it lies inside a zone of the platform (dtz.rocks, dtz.dev) and is not a host of the calling context
         "503":
@@ -767,8 +772,11 @@ components:
           $ref: '#/components/schemas/Container'
         staticContent:
           $ref: '#/components/schemas/StaticContent'
-        singletonProcessor:
-          type: boolean
+        maxInstances:
+          description: highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
+          type: integer
+          format: int32
+          minimum: 1
         sourceId:
           description: source artifact that this ingress is attached to
           type: string
@@ -822,8 +830,11 @@ components:
           $ref: '#/components/schemas/Container'
         staticContent:
           $ref: '#/components/schemas/StaticContent'
-        singletonProcessor:
-          type: boolean
+        maxInstances:
+          description: highest number of instances of the service on the platform. With 1 there is exactly one instance, and it moves to another node only when its node is out. Without it there is no limit.
+          type: integer
+          format: int32
+          minimum: 1
         sourceId:
           description: source artifact that this ingress is attached to
           type: string
