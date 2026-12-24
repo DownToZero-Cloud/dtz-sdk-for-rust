@@ -12,14 +12,12 @@ homepage = "https://downtozero.cloud"
 
 [dependencies]
 dtz-config = { workspace = true }
-dtz-identifier = { workspace = true }
 serde = { workspace = true }
 serde_derive = { workspace = true }
 serde_repr = "^0.1"
 serde_json = { workspace = true }
 url = { workspace = true }
 reqwest = { workspace = true }
-chrono = { workspace = true }
 
 [dev-dependencies]
 dtz = { path = "../dtz" , features = ["full"] }

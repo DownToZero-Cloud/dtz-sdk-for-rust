@@ -32,4 +32,12 @@ rm -r dtz-objectstore/src
 openapi-generator generate -i dtz-objectstore-api.yaml -g rust -o dtz-objectstore --package-name dtz-objectstore -t rust-template --type-mappings 'string+FeedId=dtz_identifier::FeedId' --type-mappings 'string+ContextId=dtz_identifier::ContextId' --type-mappings 'string+IdentityId=dtz_identifier::IdentityId' --type-mappings 'string+RoleId=dtz_identifier::RoleId' --type-mappings 'string+TaskId=dtz_identifier::TaskId' --type-mappings 'string+JobId=dtz_identifier::JobId' --type-mappings 'string+ServiceId=dtz_identifier::ServiceId' --type-mappings 'string+ExecutionId=dtz_identifier::ExecutionId'
 rm -r dtz-objectstore/git_push.sh dtz-objectstore/.gitignore dtz-objectstore/.travis.yml dtz-objectstore/.openapi-generator dtz-objectstore/.openapi-generator-ignore
 
+# the template gives every crate the same dependencies. cargo fails the build
+# on one a crate does not use, so it goes where the generated code has no use for it
+for crate in dtz-billing dtz-containerregistry dtz-containers dtz-core dtz-identity dtz-objectstore dtz-observability dtz-rss2email; do
+    grep -rq 'dtz_identifier' $crate/src || sed -i.bak '/^dtz-identifier = /d' $crate/Cargo.toml
+    grep -rq 'chrono' $crate/src || sed -i.bak '/^chrono = /d' $crate/Cargo.toml
+    rm -f $crate/Cargo.toml.bak
+done
+
 cd dtz && cargo build --features full && cd ..
