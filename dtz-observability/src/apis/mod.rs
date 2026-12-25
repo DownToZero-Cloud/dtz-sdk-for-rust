@@ -57,8 +57,12 @@ impl <T> From<std::io::Error> for Error<T> {
     }
 }
 
+/// a path parameter, percent-encoded. the form encoding writes a space as
+/// `+`, but in a path `+` is a plus: a space goes out as `%20`
 pub fn urlencode<T: AsRef<str>>(s: T) -> String {
-    ::url::form_urlencoded::byte_serialize(s.as_ref().as_bytes()).collect()
+    ::url::form_urlencoded::byte_serialize(s.as_ref().as_bytes())
+        .collect::<String>()
+        .replace('+', "%20")
 }
 
 pub fn parse_deep_object(prefix: &str, value: &serde_json::Value) -> Vec<(String, String)> {
@@ -117,3 +121,16 @@ pub use default_api::*;
 
 pub mod configuration;
 pub use configuration::*;
+
+#[cfg(test)]
+mod tests {
+    use super::urlencode;
+
+    #[test]
+    fn a_path_parameter_is_percent_encoded() {
+        assert_eq!(urlencode("a b"), "a%20b");
+        assert_eq!(urlencode("a+b"), "a%2Bb");
+        assert_eq!(urlencode("dir/file.txt"), "dir%2Ffile.txt");
+        assert_eq!(urlencode("100%"), "100%25");
+    }
+}

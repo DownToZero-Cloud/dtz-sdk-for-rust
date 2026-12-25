@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Observability
-  version: 2.0.6
+  version: 2.0.7
   description: a generated client for the DTZ Observability API
   license:
     name: Apache 2.0
@@ -277,6 +277,198 @@ paths:
                     type: array    
                     items:
                       type: string
+  /prometheus/api/v1/query:
+    get:
+      summary: instant PromQL query
+      operationId: queryPrometheus
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: time
+          schema:
+            type: string
+          description: seconds since the epoch, fractional, or RFC 3339; defaults to now
+        - in: query
+          name: timeout
+          schema:
+            type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: parse error or bad parameters
+        "401":
+          description: not authorized
+        "422":
+          description: query uses something not supported
+        "503":
+          description: query failed or timed out
+    post:
+      summary: instant PromQL query (form)
+      operationId: queryPrometheusPost
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                time:
+                  type: string
+                timeout:
+                  type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: parse error or bad parameters
+        "401":
+          description: not authorized
+        "422":
+          description: query uses something not supported
+        "503":
+          description: query failed or timed out
+  /prometheus/api/v1/query_range:
+    get:
+      summary: range PromQL query
+      operationId: queryRangePrometheus
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: start
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: end
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: step
+          required: true
+          schema:
+            type: string
+          description: a duration such as 15s, or a number of seconds
+        - in: query
+          name: timeout
+          schema:
+            type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: parse error or bad parameters
+        "401":
+          description: not authorized
+        "422":
+          description: query uses something not supported
+        "503":
+          description: query failed or timed out
+    post:
+      summary: range PromQL query (form)
+      operationId: queryRangePrometheusPost
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                start:
+                  type: string
+                end:
+                  type: string
+                step:
+                  type: string
+                timeout:
+                  type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: parse error or bad parameters
+        "401":
+          description: not authorized
+        "422":
+          description: query uses something not supported
+        "503":
+          description: query failed or timed out
+  /prometheus/api/v1/series:
+    get:
+      summary: the label sets of the series matching match[] in a time range
+      operationId: listSeries
+      parameters:
+        - in: query
+          name: match[]
+          schema:
+            type: string
+        - in: query
+          name: start
+          schema:
+            type: string
+        - in: query
+          name: end
+          schema:
+            type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+    post:
+      summary: the label sets of the series matching match[] in a time range (form)
+      operationId: listSeriesPost
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                match[]:
+                  type: string
+                start:
+                  type: string
+                end:
+                  type: string
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
   /prometheus/api/v1/metadata:
     get:
       summary: query metric metadata

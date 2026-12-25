@@ -100,6 +100,20 @@ pub enum ListLabelsError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`list_series`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ListSeriesError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`list_series_post`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ListSeriesPostError {
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`post_log`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -142,6 +156,50 @@ pub enum QueryLogsError {
 pub enum QueryMetricsError {
     Status400(),
     Status401(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_prometheus`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryPrometheusError {
+    Status400(),
+    Status401(),
+    Status422(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_prometheus_post`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryPrometheusPostError {
+    Status400(),
+    Status401(),
+    Status422(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_range_prometheus`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryRangePrometheusError {
+    Status400(),
+    Status401(),
+    Status422(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_range_prometheus_post`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryRangePrometheusPostError {
+    Status400(),
+    Status401(),
+    Status422(),
     Status503(),
     UnknownValue(serde_json::Value),
 }
@@ -507,6 +565,110 @@ pub async fn list_labels(configuration: &Configuration) -> Result<models::ListLa
     }
 }
 
+pub async fn list_series(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>) -> Result<serde_json::Value, Error<ListSeriesError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
+    let p_query_start = start;
+    let p_query_end = end;
+
+    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref param_value) = p_query_match_left_square_bracket_right_square_bracket {
+        req_builder = req_builder.query(&[("match[]", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_start {
+        req_builder = req_builder.query(&[("start", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_end {
+        req_builder = req_builder.query(&[("end", &param_value.to_string())]);
+    }
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<ListSeriesError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn list_series_post(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>) -> Result<serde_json::Value, Error<ListSeriesPostError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_form_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
+    let p_form_start = start;
+    let p_form_end = end;
+
+    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    let mut multipart_form_params = std::collections::HashMap::new();
+    if let Some(param_value) = p_form_match_left_square_bracket_right_square_bracket {
+        multipart_form_params.insert("match[]", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_start {
+        multipart_form_params.insert("start", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_end {
+        multipart_form_params.insert("end", param_value.to_string());
+    }
+    req_builder = req_builder.form(&multipart_form_params);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<ListSeriesPostError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
 pub async fn post_log(configuration: &Configuration, post_log_request_inner: Option<Vec<models::PostLogRequestInner>>) -> Result<(), Error<PostLogError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_post_log_request_inner = post_log_request_inner;
@@ -717,6 +879,220 @@ pub async fn query_metrics(configuration: &Configuration, metric_query_request: 
     } else {
         let content = resp.text().await?;
         let entity: Option<QueryMetricsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn query_prometheus(configuration: &Configuration, query: &str, time: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_query = query;
+    let p_query_time = time;
+    let p_query_timeout = timeout;
+
+    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    req_builder = req_builder.query(&[("query", &p_query_query.to_string())]);
+    if let Some(ref param_value) = p_query_time {
+        req_builder = req_builder.query(&[("time", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_timeout {
+        req_builder = req_builder.query(&[("timeout", &param_value.to_string())]);
+    }
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryPrometheusError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn query_prometheus_post(configuration: &Configuration, query: Option<&str>, time: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusPostError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_form_query = query;
+    let p_form_time = time;
+    let p_form_timeout = timeout;
+
+    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    let mut multipart_form_params = std::collections::HashMap::new();
+    if let Some(param_value) = p_form_query {
+        multipart_form_params.insert("query", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_time {
+        multipart_form_params.insert("time", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_timeout {
+        multipart_form_params.insert("timeout", param_value.to_string());
+    }
+    req_builder = req_builder.form(&multipart_form_params);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryPrometheusPostError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn query_range_prometheus(configuration: &Configuration, query: &str, start: &str, end: &str, step: &str, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_query = query;
+    let p_query_start = start;
+    let p_query_end = end;
+    let p_query_step = step;
+    let p_query_timeout = timeout;
+
+    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    req_builder = req_builder.query(&[("query", &p_query_query.to_string())]);
+    req_builder = req_builder.query(&[("start", &p_query_start.to_string())]);
+    req_builder = req_builder.query(&[("end", &p_query_end.to_string())]);
+    req_builder = req_builder.query(&[("step", &p_query_step.to_string())]);
+    if let Some(ref param_value) = p_query_timeout {
+        req_builder = req_builder.query(&[("timeout", &param_value.to_string())]);
+    }
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryRangePrometheusError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn query_range_prometheus_post(configuration: &Configuration, query: Option<&str>, start: Option<&str>, end: Option<&str>, step: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusPostError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_form_query = query;
+    let p_form_start = start;
+    let p_form_end = end;
+    let p_form_step = step;
+    let p_form_timeout = timeout;
+
+    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    let mut multipart_form_params = std::collections::HashMap::new();
+    if let Some(param_value) = p_form_query {
+        multipart_form_params.insert("query", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_start {
+        multipart_form_params.insert("start", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_end {
+        multipart_form_params.insert("end", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_step {
+        multipart_form_params.insert("step", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_timeout {
+        multipart_form_params.insert("timeout", param_value.to_string());
+    }
+    req_builder = req_builder.form(&multipart_form_params);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryRangePrometheusPostError> = serde_json::from_str(&content).ok();
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }

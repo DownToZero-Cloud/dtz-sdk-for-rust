@@ -14,12 +14,18 @@ Method | HTTP request | Description
 [**get_stats**](DefaultApi.md#get_stats) | **GET** /stats | get statistics
 [**list_label_values**](DefaultApi.md#list_label_values) | **GET** /prometheus/api/v1/label/{label}/values | list all available values for one labels
 [**list_labels**](DefaultApi.md#list_labels) | **GET** /prometheus/api/v1/labels | list all available labels
+[**list_series**](DefaultApi.md#list_series) | **GET** /prometheus/api/v1/series | the label sets of the series matching match[] in a time range
+[**list_series_post**](DefaultApi.md#list_series_post) | **POST** /prometheus/api/v1/series | the label sets of the series matching match[] in a time range (form)
 [**post_log**](DefaultApi.md#post_log) | **POST** /log/push | push log data
 [**post_metric**](DefaultApi.md#post_metric) | **POST** /metric | push metric data
 [**post_prometheus**](DefaultApi.md#post_prometheus) | **POST** /prometheus | Push endpoint for prometheus data.
 [**query_log_activity**](DefaultApi.md#query_log_activity) | **POST** /log/activity | get log activity over time filtered
 [**query_logs**](DefaultApi.md#query_logs) | **POST** /log | query logs
 [**query_metrics**](DefaultApi.md#query_metrics) | **POST** /metric/query | read the stored rows of one metric
+[**query_prometheus**](DefaultApi.md#query_prometheus) | **GET** /prometheus/api/v1/query | instant PromQL query
+[**query_prometheus_post**](DefaultApi.md#query_prometheus_post) | **POST** /prometheus/api/v1/query | instant PromQL query (form)
+[**query_range_prometheus**](DefaultApi.md#query_range_prometheus) | **GET** /prometheus/api/v1/query_range | range PromQL query
+[**query_range_prometheus_post**](DefaultApi.md#query_range_prometheus_post) | **POST** /prometheus/api/v1/query_range | range PromQL query (form)
 
 
 
@@ -276,6 +282,66 @@ This endpoint does not need any parameter.
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 
+## list_series
+
+> serde_json::Value list_series(match_left_square_bracket_right_square_bracket, start, end)
+the label sets of the series matching match[] in a time range
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**match_left_square_bracket_right_square_bracket** | Option<**String**> |  |  |
+**start** | Option<**String**> |  |  |
+**end** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## list_series_post
+
+> serde_json::Value list_series_post(match_left_square_bracket_right_square_bracket, start, end)
+the label sets of the series matching match[] in a time range (form)
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**match_left_square_bracket_right_square_bracket** | Option<**String**> |  |  |
+**start** | Option<**String**> |  |  |
+**end** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: application/x-www-form-urlencoded
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
 ## post_log
 
 > post_log(post_log_request_inner)
@@ -441,6 +507,130 @@ Name | Type | Description  | Required | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## query_prometheus
+
+> serde_json::Value query_prometheus(query, time, timeout)
+instant PromQL query
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**query** | **String** |  | [required] |
+**time** | Option<**String**> | seconds since the epoch, fractional, or RFC 3339; defaults to now |  |
+**timeout** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## query_prometheus_post
+
+> serde_json::Value query_prometheus_post(query, time, timeout)
+instant PromQL query (form)
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**query** | Option<**String**> |  |  |
+**time** | Option<**String**> |  |  |
+**timeout** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: application/x-www-form-urlencoded
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## query_range_prometheus
+
+> serde_json::Value query_range_prometheus(query, start, end, step, timeout)
+range PromQL query
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**query** | **String** |  | [required] |
+**start** | **String** |  | [required] |
+**end** | **String** |  | [required] |
+**step** | **String** | a duration such as 15s, or a number of seconds | [required] |
+**timeout** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## query_range_prometheus_post
+
+> serde_json::Value query_range_prometheus_post(query, start, end, step, timeout)
+range PromQL query (form)
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**query** | Option<**String**> |  |  |
+**start** | Option<**String**> |  |  |
+**end** | Option<**String**> |  |  |
+**step** | Option<**String**> |  |  |
+**timeout** | Option<**String**> |  |  |
+
+### Return type
+
+[**serde_json::Value**](serde_json::Value.md)
+
+### Authorization
+
+[dtz_auth2](../README.md#dtz_auth2), [dtz_auth](../README.md#dtz_auth)
+
+### HTTP request headers
+
+- **Content-Type**: application/x-www-form-urlencoded
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
