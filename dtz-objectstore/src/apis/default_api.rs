@@ -34,18 +34,24 @@ fn build_url(config: &Configuration) -> String {
 pub struct DeleteObjectHeaders {
     /// see docs https://downtozero.cloud/docs e.g. dtz-objectstore
     pub x_dtz_realm: Option<String>,
+    /// delete only if the current ETag is one of these (comma separated), or \"*\" for any existing object
+    pub if_match: Option<String>,
 }
 /// struct for passing optional header parameters to the method [`get_object`]
 #[derive(Clone, Debug, Default)]
 pub struct GetObjectHeaders {
     /// see docs https://downtozero.cloud/docs e.g. dtz-objectstore
     pub x_dtz_realm: Option<String>,
+    pub if_match: Option<String>,
+    pub if_none_match: Option<String>,
 }
 /// struct for passing optional header parameters to the method [`get_object_metadata`]
 #[derive(Clone, Debug, Default)]
 pub struct GetObjectMetadataHeaders {
     /// see docs https://downtozero.cloud/docs e.g. dtz-objectstore
     pub x_dtz_realm: Option<String>,
+    pub if_match: Option<String>,
+    pub if_none_match: Option<String>,
 }
 /// struct for passing optional header parameters to the method [`list_objects`]
 #[derive(Clone, Debug, Default)]
@@ -62,6 +68,12 @@ pub struct PutObjectHeaders {
     pub x_dtz_expire_in: Option<String>,
     /// expiration of the object, format is a rfc3339 timestamp, e.g. \"2025-04-01T13:44:00Z\"
     pub x_dtz_expire_at: Option<chrono::DateTime<chrono::FixedOffset>>,
+    /// base64 of a 64 byte ed25519 signature made by the uploader, stored with the object and returned on every read
+    pub x_dtz_signature: Option<String>,
+    /// write only if the current ETag is one of these (comma separated), or \"*\" for any existing object
+    pub if_match: Option<String>,
+    /// only \"*\", write only if the object does not exist
+    pub if_none_match: Option<String>,
     /// see docs https://downtozero.cloud/docs e.g. dtz-objectstore
     pub x_dtz_realm: Option<String>,
 }
@@ -70,7 +82,13 @@ pub struct PutObjectHeaders {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum DeleteObjectError {
+    Status400(),
     Status401(models::ErrorMessage),
+    Status409(),
+    Status412(),
+    Status501(),
+    Status503(),
+    Status504(),
     UnknownValue(serde_json::Value),
 }
 
@@ -96,6 +114,7 @@ pub enum EnableServiceError {
 #[serde(untagged)]
 pub enum GetObjectError {
     Status404(),
+    Status412(),
     Status401(models::ErrorMessage),
     UnknownValue(serde_json::Value),
 }
@@ -105,6 +124,7 @@ pub enum GetObjectError {
 #[serde(untagged)]
 pub enum GetObjectMetadataError {
     Status404(),
+    Status412(),
     Status401(models::ErrorMessage),
     UnknownValue(serde_json::Value),
 }
@@ -123,6 +143,11 @@ pub enum ListObjectsError {
 pub enum PutObjectError {
     Status400(models::ErrorMessage),
     Status401(models::ErrorMessage),
+    Status409(),
+    Status412(),
+    Status501(),
+    Status503(),
+    Status504(),
     UnknownValue(serde_json::Value),
 }
 
@@ -147,6 +172,9 @@ pub async fn delete_object(configuration: &Configuration, object_path: &str, hea
     if let Some(h) = &headers {
         if let Some(param_value) = h.x_dtz_realm.as_ref() {
             req_builder = req_builder.header("X-DTZ-REALM", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_match.as_ref() {
+            req_builder = req_builder.header("If-Match", param_value.to_string());
         }
     }
 
@@ -237,6 +265,12 @@ pub async fn get_object(configuration: &Configuration, object_path: &str, header
         if let Some(param_value) = h.x_dtz_realm.as_ref() {
             req_builder = req_builder.header("X-DTZ-REALM", param_value.to_string());
         }
+        if let Some(param_value) = h.if_match.as_ref() {
+            req_builder = req_builder.header("If-Match", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_none_match.as_ref() {
+            req_builder = req_builder.header("If-None-Match", param_value.to_string());
+        }
     }
 
     if let Some(ref value) = configuration.api_key {
@@ -260,7 +294,7 @@ pub async fn get_object(configuration: &Configuration, object_path: &str, header
     }
 }
 
-pub async fn get_object_metadata(configuration: &Configuration, object_path: &str, headers: Option<GetObjectMetadataHeaders>) -> Result<(), Error<GetObjectMetadataError>> {
+pub async fn get_object_metadata(configuration: &Configuration, object_path: &str, headers: Option<GetObjectMetadataHeaders>) -> Result<reqwest::header::HeaderMap, Error<GetObjectMetadataError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_object_path = object_path;
 
@@ -271,6 +305,12 @@ pub async fn get_object_metadata(configuration: &Configuration, object_path: &st
     if let Some(h) = &headers {
         if let Some(param_value) = h.x_dtz_realm.as_ref() {
             req_builder = req_builder.header("X-DTZ-REALM", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_match.as_ref() {
+            req_builder = req_builder.header("If-Match", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_none_match.as_ref() {
+            req_builder = req_builder.header("If-None-Match", param_value.to_string());
         }
     }
 
@@ -285,9 +325,10 @@ pub async fn get_object_metadata(configuration: &Configuration, object_path: &st
     let resp = configuration.client.execute(req).await?;
 
     let status = resp.status();
+    let headers = resp.headers().clone();
 
     if !status.is_client_error() && !status.is_server_error() {
-        Ok(())
+        Ok(headers)
     } else {
         let content = resp.text().await?;
         let entity: Option<GetObjectMetadataError> = serde_json::from_str(&content).ok();
@@ -344,7 +385,8 @@ pub async fn list_objects(configuration: &Configuration, prefix: Option<&str>, h
     }
 }
 
-pub async fn put_object(configuration: &Configuration, object_path: &str, body: Option<Vec<u8>>, headers: Option<PutObjectHeaders>) -> Result<(), Error<PutObjectError>> {
+/// With If-None-Match \"*\" the object is written only if it does not exist; with If-Match only if its current ETag is listed. An expired object counts as absent. A conditional write is atomic against other conditional writes on the same object; a plain write is not ordered against them and may be overwritten by a conditional write that started before it.
+pub async fn put_object(configuration: &Configuration, object_path: &str, body: Option<Vec<u8>>, headers: Option<PutObjectHeaders>) -> Result<reqwest::header::HeaderMap, Error<PutObjectError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_object_path = object_path;
     let p_body_body = body;
@@ -363,6 +405,15 @@ pub async fn put_object(configuration: &Configuration, object_path: &str, body: 
         if let Some(param_value) = h.x_dtz_expire_at.as_ref() {
             req_builder = req_builder.header("X-DTZ-EXPIRE-AT", param_value.to_string());
         }
+        if let Some(param_value) = h.x_dtz_signature.as_ref() {
+            req_builder = req_builder.header("X-DTZ-SIGNATURE", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_match.as_ref() {
+            req_builder = req_builder.header("If-Match", param_value.to_string());
+        }
+        if let Some(param_value) = h.if_none_match.as_ref() {
+            req_builder = req_builder.header("If-None-Match", param_value.to_string());
+        }
         if let Some(param_value) = h.x_dtz_realm.as_ref() {
             req_builder = req_builder.header("X-DTZ-REALM", param_value.to_string());
         }
@@ -380,9 +431,10 @@ pub async fn put_object(configuration: &Configuration, object_path: &str, body: 
     let resp = configuration.client.execute(req).await?;
 
     let status = resp.status();
+    let headers = resp.headers().clone();
 
     if !status.is_client_error() && !status.is_server_error() {
-        Ok(())
+        Ok(headers)
     } else {
         let content = resp.text().await?;
         let entity: Option<PutObjectError> = serde_json::from_str(&content).ok();

@@ -30,6 +30,8 @@ pub struct ObjectMetadata {
     pub metadata: Option<serde_json::Value>,
     #[serde(rename = "expiration", skip_serializing_if = "Option::is_none")]
     pub expiration: Option<chrono::DateTime<chrono::FixedOffset>>,
+    #[serde(rename = "etag", skip_serializing_if = "Option::is_none")]
+    pub etag: Option<String>,
 }
 
 impl ObjectMetadata {
@@ -43,6 +45,7 @@ impl ObjectMetadata {
             last_accessed,
             metadata: None,
             expiration: None,
+            etag: None,
         }
     }
 }

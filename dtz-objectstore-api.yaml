@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Objectstore
-  version: 2.1.7
+  version: 2.3.0
   description: a generated client for the DTZ Objectstore API
   license:
     name: Apache 2.0
@@ -41,7 +41,7 @@ paths:
                 $ref: '#/components/schemas/ErrorMessage'
   /disable:
     post:
-      summary: disable the objectstore service
+      summary: disable the objectstore service, this operation removes all users from the storage and also deletes all content stored in the objectstore
       operationId: disableService
       responses:
         "200":
@@ -88,7 +88,13 @@ paths:
   /obj/{objectPath}:
     put:
       summary: Put Object
+      description: >-
+        With If-None-Match "*" the object is written only if it does not exist; with If-Match only if its
+        current ETag is listed. An expired object counts as absent. A conditional write is atomic against other
+        conditional writes on the same object; a plain write is not ordered against them and may be overwritten
+        by a conditional write that started before it.
       operationId: putObject
+      x-dtz-include-headers: true
       requestBody:
         content:
           application/octet-stream:
@@ -98,8 +104,13 @@ paths:
       responses:
         '201':
           description: created
+          headers:
+            ETag:
+              description: the ETag of the stored object, for If-Match and If-None-Match
+              schema:
+                type: string
         '400':
-          description: invalid expiration header
+          description: invalid expiration, signature or condition header
           content:
             application/json:
               schema:
@@ -110,6 +121,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorMessage'
+        '409':
+          description: another conditional write on this object is in progress; retry
+        '412':
+          description: the condition is not met; nothing was written
+        '501':
+          description: conditional writes are not enabled
+        '503':
+          description: the lock of a conditional write is unavailable; retry
+        '504':
+          description: the conditional write did not finish within the request timeout
       parameters:
       - name: objectPath
         in: path
@@ -142,6 +163,27 @@ paths:
           type: string
           format: date-time
         style: simple
+      - name: X-DTZ-SIGNATURE
+        in: header
+        description: base64 of a 64 byte ed25519 signature made by the uploader, stored with the object and returned on every read
+        required: false
+        schema:
+          type: string
+        style: simple
+      - name: If-Match
+        in: header
+        description: write only if the current ETag is one of these (comma separated), or "*" for any existing object
+        required: false
+        schema:
+          type: string
+        style: simple
+      - name: If-None-Match
+        in: header
+        description: only "*", write only if the object does not exist
+        required: false
+        schema:
+          type: string
+        style: simple
       - name: X-DTZ-REALM
         in: header
         description: see docs https://downtozero.cloud/docs e.g. dtz-objectstore
@@ -165,12 +207,24 @@ paths:
               description: sha256 digest of the content (base64 encoded)
               schema: 
                 type: string
+            ETag:
+              description: the ETag of the object
+              schema:
+                type: string
             X-DTZ-EXPIRATION:
               description: expiration of the object, format is a rfc3339 timestamp, e.g. "2025-04-01T13:44:00Z"
               schema:
                 type: string
+            X-DTZ-SIGNATURE:
+              description: the signature given on upload, base64
+              schema:
+                type: string
+        '304':
+          description: not modified, If-None-Match names the current ETag
         '404':
           description: not found
+        '412':
+          description: If-Match does not name the current ETag
         '401':
           description: unauthorized
           content:
@@ -193,9 +247,22 @@ paths:
         schema:
           type: string  
         style: simple
+      - name: If-Match
+        in: header
+        required: false
+        schema:
+          type: string
+        style: simple
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
+        style: simple
     head:
       summary: Get Object Metadata
       operationId: getObjectMetadata
+      x-dtz-include-headers: true
       responses:
         '200':
           description: Successful operation
@@ -208,8 +275,20 @@ paths:
               description: expiration of the object, format is a rfc3339 timestamp, e.g. "2025-04-01T13:44:00Z"
               schema:
                 type: string
+            X-DTZ-SIGNATURE:
+              description: the signature given on upload, base64
+              schema:
+                type: string
+            ETag:
+              description: the ETag of the object
+              schema:
+                type: string
+        '304':
+          description: not modified, If-None-Match names the current ETag
         '404':
           description: not found
+        '412':
+          description: If-Match does not name the current ETag
         '401':
           description: unauthorized
           content:
@@ -231,6 +310,18 @@ paths:
         required: false
         schema:
           type: string  
+        style: simple
+      - name: If-Match
+        in: header
+        required: false
+        schema:
+          type: string
+        style: simple
+      - name: If-None-Match
+        in: header
+        required: false
+        schema:
+          type: string
         style: simple
     delete:
       summary: Delete object
@@ -251,15 +342,34 @@ paths:
           schema:
             type: string  
           style: simple
+        - name: If-Match
+          in: header
+          description: delete only if the current ETag is one of these (comma separated), or "*" for any existing object
+          required: false
+          schema:
+            type: string
+          style: simple
       responses:
         '200':
           description: Successful operation
+        '400':
+          description: If-None-Match is not supported on delete
         '401':
           description: unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorMessage'
+        '409':
+          description: another conditional write on this object is in progress; retry
+        '412':
+          description: the condition is not met; nothing was deleted
+        '501':
+          description: conditional writes are not enabled
+        '503':
+          description: the lock of a conditional write is unavailable; retry
+        '504':
+          description: the conditional write did not finish within the request timeout
   /stats:
     get:
       summary: get service statistics
@@ -322,6 +432,8 @@ components:
         expiration:
           type: string
           format: date-time
+        etag:
+          type: string
       required:
       - id
       - key
