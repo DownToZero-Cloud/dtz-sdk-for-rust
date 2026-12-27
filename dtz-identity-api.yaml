@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Identity
-  version: 2.1.8
+  version: 3.0.0
   description: a generated client for the DTZ Identity API
   license:
     name: Apache 2.0
@@ -34,6 +34,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: authentication backend temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /signup:
     post:
       summary: create a new identity with the given email as account email, also create an authentication with the given credentials to allow a login, creates a default context
@@ -48,11 +54,11 @@ paths:
         required: true
       responses:
         "200":
-          description: user created
+          description: account created, it waits for a manual approval (`{"msg":"approval pending"}`) and a mail tells the user so; the first login after the approval sets it up
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           description: account already registered
           content:
@@ -71,15 +77,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /signup_with_redirect:
     post:
-      summary: create a new identity and redirect to oauth authorize instead of returning a token
+      summary: the same as /signup, kept for older pages
       description: |
-        Creates a new identity and its user authentication, provisions a default context, and then responds like a successful OAuth authorization request.
-
-        Instead of returning a token, the server immediately generates an authorization `code` bound to the newly created identity and default context and returns a JSON payload with a `location` field pointing to `https://dtz.rocks?code=...`.
-
-        The code can be exchanged via `/oauth/token` to retrieve an access token for the default context.
+        Creates a new identity and its user authentication, which wait for a manual approval. It answers like `/signup`; no OAuth code is issued any more.
       operationId: userSignupWithRedirect
       security: []
       requestBody:
@@ -91,11 +95,11 @@ paths:
         required: true
       responses:
         "200":
-          description: returns JSON containing a `location` with an OAuth authorization code (default context)
+          description: account created, it waits for a manual approval (`{"msg":"approval pending"}`)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OauthCodeResponse'
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           description: account already registered
           content:
@@ -114,6 +118,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /authentication:
     get:
       summary: list user authentications
@@ -249,6 +255,10 @@ paths:
       responses:
         "200":
           description: status
+        "403":
+          description: the context admin must be the calling identity
+        "409":
+          description: context or service principal already exists
   /identity:
     get:
       summary: get a list of all available identities
@@ -275,7 +285,7 @@ paths:
                         description:
                           type: string
     post:
-      summary: creates a new identity
+      summary: creates a new identity in the current context
       operationId: newIdentity
       requestBody:
         description: create identity request
@@ -283,9 +293,12 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - name
               properties:
-                email:
+                name:
                   type: string
+                  description: "lower case letters, digits, `-` and `_`; the email of the identity becomes `{name}@{contextId}.dtz.rocks`"
                 description:
                   type: string
       responses:
@@ -302,6 +315,52 @@ paths:
                     type: string
                   description:
                     type: string
+        "400":
+          description: name is missing, not valid or reserved
+        "409":
+          description: an identity with this name already exists in the context
+  /identity/database:
+    post:
+      summary: creates the dedicated database identity of a postgres role in the current context
+      description: |
+        the identity `{role}@{contextId}.dtz.rocks` holds exactly one role, the scope
+        `https://dtz.rocks/postgres/{role}/{contextId}`, and nothing a platform api accepts.
+        the launcher mints its token for a container whose definition names the role, and
+        the pam module of the database accepts that token as the password of the role.
+        the caller may assume the identity afterwards
+      operationId: newDatabaseIdentity
+      requestBody:
+        description: the postgres role
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  type: string
+                  description: "`svc_` followed by lower case letters, digits and `_`, at most 63 characters"
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  identityId:
+                    type: string
+                  email:
+                    type: string
+                  scope:
+                    type: string
+        "400":
+          description: the role is not a platform database role name
+        "401":
+          description: the caller is no admin of its context
+        "409":
+          description: the identity already exists
   /identity/assume:
     post: 
       summary: assume identity
@@ -335,6 +394,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /identity/check:
     post: 
       summary: checks whether an identity exists
@@ -502,6 +563,8 @@ paths:
       responses:
         "200":
           description: success
+        "403":
+          description: role is not bound to the calling identity or its context
     delete:
       summary: remove assignment of a concrete role from current identity
       operationId: unassignConcreteRole
@@ -547,6 +610,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "403":
+          description: the password is right, but the account waits for a manual approval (`{"msg":"approval pending"}`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /token/refresh:
     post:
       summary: token refresh, this operation is also used to switch context
@@ -571,6 +642,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /roles:
     get:
       summary: get roles which are abstract - not assigned to any context or identity
@@ -639,7 +712,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContextRole'  
+                $ref: '#/components/schemas/ContextRole'
+        "401":
+          description: caller is not a context admin of contextId
   /roles/identity/{identityId}:
     get:
       summary: get roles for a certain identity id
@@ -823,6 +898,8 @@ paths:
               description: login url
         "401":
           description: unauthorized
+        "500":
+          description: the authorization code could not be stored; try again
     post:
       summary: oauth authorize
       operationId: oauthAuthorizePost
@@ -910,6 +987,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: token could not be issued, the database was not available; try again
   /oauth/userinfo:
     get:
       summary: get user information from oauth token
@@ -979,12 +1058,6 @@ paths:
                     description: When the client secret expires (if applicable)      
 components:
   schemas:
-    OauthCodeResponse:
-      type: object
-      properties:
-        code:
-          type: string
-          description: OAuth authorization code
     ApikeyRequest:
       type: object
       properties:

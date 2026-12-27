@@ -22,7 +22,7 @@ repository = "{{.}}"
 documentation = "{{.}}"
 {{/documentationUrl}}
 {{#homePageUrl}}
-homepage = "{{.}}
+homepage = "{{.}}"
 {{/homePageUrl}}
 rust-version.workspace = true
 repository = "https://github.com/DownToZero-Cloud/dtz-sdk-for-rust"
@@ -33,15 +33,17 @@ homepage = "https://downtozero.cloud"
 dtz-config = { workspace = true }
 dtz-identifier = { workspace = true }
 serde = { workspace = true }
-serde_derive = { workspace = true }
-serde_repr = "^0.1"
+serde_repr = { workspace = true }
 {{#serdeWith}}
 serde_with = { workspace = true }
 {{/serdeWith}}
 serde_json = { workspace = true }
 url = { workspace = true }
 reqwest = { workspace = true }
-chrono = { workspace = true }
+percent-encoding = { workspace = true }
+{{#usesChronoTypes}}
+jiff = { workspace = true }
+{{/usesChronoTypes}}
 
 [dev-dependencies]
 dtz = { path = "../dtz" , features = ["full"] }

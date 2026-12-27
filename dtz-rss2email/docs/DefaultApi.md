@@ -109,6 +109,8 @@ Name | Type | Description  | Required | Notes
 > disable_service()
 disable the service
 
+Stops the checks of the context's feeds, no mail is sent any more. Profile and feeds stay; enable starts the checks again.
+
 ### Parameters
 
 This endpoint does not need any parameter.
@@ -189,6 +191,8 @@ Name | Type | Description  | Required | Notes
 
 > enable_service()
 enable the service
+
+Gives the caller the role of the service, creates the profile of the context if it has none, and starts the checks of the context's feeds. Safe to call again.
 
 ### Parameters
 

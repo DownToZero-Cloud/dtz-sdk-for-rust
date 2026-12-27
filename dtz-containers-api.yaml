@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Containers
-  version: 2.2.9
+  version: 3.0.0
   description: a generated client for the DTZ Containers API
   license:
     name: Apache 2.0
@@ -392,6 +392,52 @@ paths:
                 $ref: '#/components/schemas/VolumeStats'
         "404":
           description: not found
+  /definition/job:
+    get:
+      summary: list the stored jobs with their context
+      description: a token of the infra context gets the jobs of all contexts, any other token those of its own context
+      operationId: getJobDefinitions
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    contextId:
+                      type: string
+                    jobId:
+                      type: string
+                    created:
+                      type: string
+                      format: date-time
+                    jobDefinition:
+                      type: object
+        "401":
+          description: unauthorized
+        "503":
+          description: the definitions cannot be read at the moment
+  /definition/context:
+    get:
+      summary: list the contexts that have services
+      description: a token of the infra context gets all contexts, any other token at most its own
+      operationId: getServiceContexts
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        "401":
+          description: unauthorized
+        "503":
+          description: the definitions cannot be read at the moment
   /job:
     get:
       summary: list all jobs

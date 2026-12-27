@@ -1,25 +1,9 @@
 {{>partial_header}}
 
 use reqwest;
-#[allow(unused_imports)]
-use serde::{de::Error as _};
+use serde::{Deserialize, Serialize, de::Error as _};
 use crate::{apis::ResponseContent, models};
-#[allow(unused_imports)]
-use super::{Error, ContentType};
-use dtz_config::Configuration;
-
-fn build_url(config: &Configuration, svc_url: &str) -> String {
-    if let Some(base_path) = &config.base_path {
-        let base = url::Url::parse(base_path).unwrap();
-        let mut target_url = url::Url::parse(svc_url).unwrap();
-        let _ = target_url.set_scheme(base.scheme());
-        let _ = target_url.set_port(base.port());
-        let _ = target_url.set_host(Some(base.host_str().unwrap()));
-        format!("{target_url}")
-    } else {
-        svc_url.to_string()
-    }
-}
+use super::{Error, configuration, ContentType};
 
 {{#operations}}
 {{#operation}}
@@ -127,12 +111,13 @@ pub enum {{{operationIdCamelCase}}}Error {
 {{#notes}}
 /// {{{.}}}
 {{/notes}}
+{{#isDeprecated}}
+#[deprecated]
+{{/isDeprecated}}
 {{#vendorExtensions.x-group-parameters}}
-pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: &Configuration{{#allParams}}{{#-first}}, {{!
+pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: &configuration::Configuration{{#allParams}}{{#-first}}, {{!
 ### Params
 }}params: {{{operationIdCamelCase}}}Params{{/-first}}{{/allParams}}{{!
-### Optional headers struct
-}}{{#hasHeaderParams}}, headers: Option<{{{operationIdCamelCase}}}Headers>{{/hasHeaderParams}}{{!
 ### Function return type
 }}) -> Result<{{!
 ### Response File Support
@@ -147,18 +132,18 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
 }}, Error<{{{operationIdCamelCase}}}Error>> {
 {{/vendorExtensions.x-group-parameters}}
 {{^vendorExtensions.x-group-parameters}}
-pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: &Configuration{{!
-### Path params
-}}{{#pathParams}}, {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{#isBinary}}Vec<u8>{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/pathParams}}{{!
-### Query params
-}}{{#queryParams}}, {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{#isBinary}}Vec<u8>{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/queryParams}}{{!
-### Form params
-}}{{#formParams}}, {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{#isBinary}}Vec<u8>{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/formParams}}{{!
-### Body params
-}}{{#bodyParams}}, {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{#isBinary}}Vec<u8>{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/bodyParams}}{{!
-### Required header params only
-}}{{#headerParams}}{{#required}}, {{{paramName}}}: {{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{#isBinary}}Vec<u8>{{/isBinary}}{{^isBinary}}{{{dataType}}}{{/isBinary}}{{/isUuid}}{{/isString}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/required}}{{/headerParams}}{{!
-### Optional headers struct
+pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: &configuration::Configuration{{#allParams}}{{^isHeaderParam}}, {{{paramName}}}: {{!
+### Option Start
+}}{{^required}}Option<{{/required}}{{#required}}{{#isNullable}}Option<{{/isNullable}}{{/required}}{{!
+### &str and Vec<&str>
+}}{{#isString}}{{#isArray}}Vec<{{/isArray}}{{^isUuid}}&str{{/isUuid}}{{#isArray}}>{{/isArray}}{{/isString}}{{!
+### UUIDs
+}}{{#isUuid}}{{#isArray}}Vec<{{/isArray}}&str{{#isArray}}>{{/isArray}}{{/isUuid}}{{!
+### Models and primative types
+}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}models::{{/isContainer}}{{/isPrimitiveType}}{{{dataType}}}{{/isUuid}}{{/isString}}{{!
+### Option End
+}}{{^required}}>{{/required}}{{#required}}{{#isNullable}}>{{/isNullable}}{{/required}}{{/isHeaderParam}}{{/allParams}}{{!
+### DTZ: optional headers are one struct
 }}{{#hasHeaderParams}}, headers: Option<{{{operationIdCamelCase}}}Headers>{{/hasHeaderParams}}{{!
 ### Function return type
 }}) -> Result<{{!
@@ -175,40 +160,13 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{#allParams.0}}
     // add a prefix to parameters to efficiently prevent name collisions
     {{/allParams.0}}
-    {{#pathParams}}
-    let {{{vendorExtensions.x-rust-param-identifier}}} = {{{paramName}}};
-    {{/pathParams}}
-    {{#queryParams}}
-    let {{{vendorExtensions.x-rust-param-identifier}}} = {{{paramName}}};
-    {{/queryParams}}
-    {{#formParams}}
-    let {{{vendorExtensions.x-rust-param-identifier}}} = {{{paramName}}};
-    {{/formParams}}
-    {{#bodyParams}}
-    let {{{vendorExtensions.x-rust-param-identifier}}} = {{{paramName}}};
-    {{/bodyParams}}
-    {{#headerParams}}
-    {{#required}}
-    let {{{vendorExtensions.x-rust-param-identifier}}} = {{{paramName}}};
-    {{/required}}
-    {{/headerParams}}
+    {{#allParams}}
+    let {{{vendorExtensions.x-rust-param-identifier}}} = {{^isHeaderParam}}{{{paramName}}}{{/isHeaderParam}}{{#isHeaderParam}}headers.as_ref().and_then(|h| h.{{{paramName}}}.clone()){{/isHeaderParam}};
+    {{/allParams}}
 {{/vendorExtensions.x-group-parameters}}
 
-    let uri_str = format!("{}{{{path}}}", build_url(configuration, {{^servers}}crate::apis::SVC_URL{{/servers}}{{#servers}}{{#-first}}"{{{url}}}"{{/-first}}{{/servers}}){{#pathParams}}, {{{baseName}}}={{#isString}}crate::apis::urlencode({{/isString}}{{{vendorExtensions.x-rust-param-identifier}}}{{^required}}.unwrap(){{/required}}{{#required}}{{#isNullable}}.unwrap(){{/isNullable}}{{/required}}{{#isArray}}.join(",").as_ref(){{/isArray}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}.to_string(){{/isContainer}}{{/isPrimitiveType}}{{/isUuid}}{{/isString}}{{#isString}}){{/isString}}{{/pathParams}});
+    let uri_str = format!("{}{{{path}}}", configuration::build_url(configuration, {{^servers}}configuration::SVC_URL{{/servers}}{{#servers}}{{#-first}}"{{{url}}}"{{/-first}}{{/servers}}){{#pathParams}}, {{{baseName}}}={{#isString}}crate::apis::urlencode({{/isString}}{{{vendorExtensions.x-rust-param-identifier}}}{{^required}}.unwrap(){{/required}}{{#required}}{{#isNullable}}.unwrap(){{/isNullable}}{{/required}}{{#isArray}}.join(",").as_ref(){{/isArray}}{{#isDateTime}}.to_string(){{/isDateTime}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}.to_string(){{/isContainer}}{{/isPrimitiveType}}{{/isUuid}}{{/isString}}{{#isString}}){{/isString}}{{/pathParams}});
     let mut req_builder = configuration.client.request(reqwest::Method::{{{httpMethod}}}, &uri_str);
-
-    {{#hasHeaderParams}}
-    // Apply optional headers from the headers struct
-    if let Some(h) = &headers {
-        {{#headerParams}}
-        {{^required}}
-        if let Some(param_value) = h.{{{paramName}}}.as_ref() {
-            req_builder = req_builder.header("{{{baseName}}}", {{#isArray}}param_value.join(",").to_string(){{/isArray}}{{^isArray}}param_value.to_string(){{/isArray}});
-        }
-        {{/required}}
-        {{/headerParams}}
-    }
-    {{/hasHeaderParams}}
 
     {{#queryParams}}
     {{#required}}
@@ -220,7 +178,12 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{/isArray}}
     {{^isArray}}
     {{^isNullable}}
+    {{#isMap}}
+    req_builder = req_builder.query(&[("{{{baseName}}}", &serde_json::to_string(&{{{vendorExtensions.x-rust-param-identifier}}})?)]);
+    {{/isMap}}
+    {{^isMap}}
     req_builder = req_builder.query(&[("{{{baseName}}}", &{{{vendorExtensions.x-rust-param-identifier}}}.to_string())]);
+    {{/isMap}}
     {{/isNullable}}
     {{#isNullable}}
     {{#isDeepObject}}
@@ -234,11 +197,8 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
         req_builder = req_builder.query(&param_value);
         {{/isModel}}
         {{#isMap}}
-        let mut query_params = Vec::with_capacity(param_value.len());
-        for (key, value) in param_value.iter() {
-            query_params.push((key.to_string(), serde_json::to_string(value)?));
-        }
-        req_builder = req_builder.query(&query_params);
+        let params = crate::apis::parse_deep_object("{{{baseName}}}", &serde_json::to_value(param_value)?);
+        req_builder = req_builder.query(&params);
         {{/isMap}}
         {{/isExplode}}
     };
@@ -257,9 +217,30 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{/isDeepObject}}
     {{^isObject}}
     {{^isModel}}
+    {{^isEnum}}
+    {{^isEnumRef}}
+    {{#isPrimitiveType}}
     if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
         req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
     };
+    {{/isPrimitiveType}}
+    {{^isPrimitiveType}}
+    if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        req_builder = req_builder.query(&[("{{{baseName}}}", &serde_json::to_string(param_value)?)]);
+    };
+    {{/isPrimitiveType}}
+    {{/isEnumRef}}
+    {{/isEnum}}
+    {{#isEnum}}
+    if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
+    };
+    {{/isEnum}}
+    {{#isEnumRef}}
+    if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
+    };
+    {{/isEnumRef}}
     {{/isModel}}
     {{/isObject}}
     {{/isNullable}}
@@ -284,11 +265,8 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
         req_builder = req_builder.query(&param_value);
         {{/isModel}}
         {{#isMap}}
-        let mut query_params = Vec::with_capacity(param_value.len());
-        for (key, value) in param_value.iter() {
-            query_params.push((key.to_string(), serde_json::to_string(value)?));
-        }
-        req_builder = req_builder.query(&query_params);
+        let params = crate::apis::parse_deep_object("{{{baseName}}}", &serde_json::to_value(param_value)?);
+        req_builder = req_builder.query(&params);
         {{/isMap}}
         {{/isExplode}}
         {{/isDeepObject}}
@@ -299,9 +277,24 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
         {{#isModel}}
         req_builder = req_builder.query(&[("{{{baseName}}}", &serde_json::to_string(param_value)?)]);
         {{/isModel}}
+        {{#isEnum}}
+        req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
+        {{/isEnum}}
+        {{#isEnumRef}}
+        req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
+        {{/isEnumRef}}
         {{^isObject}}
         {{^isModel}}
+        {{^isEnum}}
+        {{^isEnumRef}}
+        {{#isPrimitiveType}}
         req_builder = req_builder.query(&[("{{{baseName}}}", &param_value.to_string())]);
+        {{/isPrimitiveType}}
+        {{^isPrimitiveType}}
+        req_builder = req_builder.query(&[("{{{baseName}}}", &serde_json::to_string(param_value)?)]);
+        {{/isPrimitiveType}}
+        {{/isEnumRef}}
+        {{/isEnum}}
         {{/isModel}}
         {{/isObject}}
         {{/isDeepObject}}
@@ -357,6 +350,11 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     }
     {{/isNullable}}
     {{/required}}
+    {{^required}}
+    if let Some(param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        req_builder = req_builder.header("{{{baseName}}}", param_value{{#isArray}}.join(","){{/isArray}}.to_string());
+    }
+    {{/required}}
     {{/headerParams}}
     {{/hasHeaderParams}}
     {{#hasAuthMethods}}
@@ -404,23 +402,86 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{^supportAsync}}
     {{#required}}
     {{^isNullable}}
+    {{#isArray}}
+    for value in &{{{vendorExtensions.x-rust-param-identifier}}} {
+        multipart_form = multipart_form.file("{{{baseName}}}", value)?;
+    }
+    {{/isArray}}
+    {{^isArray}}
     multipart_form = multipart_form.file("{{{baseName}}}", {{{vendorExtensions.x-rust-param-identifier}}})?;
+    {{/isArray}}
     {{/isNullable}}
     {{#isNullable}}
+    {{#isArray}}
+    match {{{vendorExtensions.x-rust-param-identifier}}} {
+        Some(param_value) => {
+            for value in param_value {
+                multipart_form = multipart_form.file("{{{baseName}}}", value)?;
+            }
+        },
+        None => { unimplemented!("Required nullable form file param not supported"); },
+    }
+    {{/isArray}}
+    {{^isArray}}
     match {{{vendorExtensions.x-rust-param-identifier}}} {
         Some(param_value) => { multipart_form = multipart_form.file("{{{baseName}}}", param_value)?; },
         None => { unimplemented!("Required nullable form file param not supported"); },
     }
+    {{/isArray}}
     {{/isNullable}}
     {{/required}}
     {{^required}}
-    if let Some(param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+    if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        {{#isArray}}
+        for value in param_value {
+            multipart_form = multipart_form.file("{{{baseName}}}", value)?;
+        }
+        {{/isArray}}
+        {{^isArray}}
         multipart_form = multipart_form.file("{{{baseName}}}", param_value)?;
+        {{/isArray}}
     }
     {{/required}}
     {{/supportAsync}}
     {{#supportAsync}}
-    // TODO: support file upload for '{{{baseName}}}' parameter
+    {{^required}}
+    if let Some(ref param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
+        {{#isArray}}
+                for value in param_value {
+                let file = TokioFile::open(value).await?;
+                let stream = FramedRead::new(file, BytesCodec::new());
+                let file_name = value.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                let file_part = reqwest::multipart::Part::stream(reqwest::Body::wrap_stream(stream)).file_name(file_name);
+                multipart_form = multipart_form.part("{{{baseName}}}", file_part);
+                }
+        {{/isArray}}
+        {{^isArray}}
+                let file = TokioFile::open(param_value).await?;
+                let stream = FramedRead::new(file, BytesCodec::new());
+                let file_name = param_value.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                let file_part = reqwest::multipart::Part::stream(reqwest::Body::wrap_stream(stream)).file_name(file_name);
+                multipart_form = multipart_form.part("{{{baseName}}}", file_part);
+        {{/isArray}}
+    }
+    {{/required}}
+    {{#required}}
+    {{#isArray}}
+    for value in &{{{vendorExtensions.x-rust-param-identifier}}} {
+        let file = TokioFile::open(value).await?;
+        let stream = FramedRead::new(file, BytesCodec::new());
+        let file_name = value.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let file_part = reqwest::multipart::Part::stream(reqwest::Body::wrap_stream(stream)).file_name(file_name);
+        multipart_form = multipart_form.part("{{{baseName}}}", file_part);
+    }
+    {{/isArray}}
+    {{^isArray}}
+    let file = TokioFile::open(&{{{vendorExtensions.x-rust-param-identifier}}}).await?;
+    let stream = FramedRead::new(file, BytesCodec::new());
+    let file_name = {{{vendorExtensions.x-rust-param-identifier}}}.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let file_part = reqwest::multipart::Part::stream(reqwest::Body::wrap_stream(stream)).file_name(file_name);
+    multipart_form = multipart_form.part("{{{baseName}}}", file_part);
+    {{/isArray}}
+    {{/required}}
     {{/supportAsync}}
     {{/isFile}}
     {{^isFile}}
@@ -437,7 +498,12 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{/required}}
     {{^required}}
     if let Some(param_value) = {{{vendorExtensions.x-rust-param-identifier}}} {
-        multipart_form = multipart_form.text("{{{baseName}}}", param_value{{#isArray}}.into_iter().map(|p| p.to_string()).collect::<Vec<String>>().join(","){{/isArray}}.to_string());
+    {{#isPrimitiveType}}
+        multipart_form = multipart_form.text("{{{baseName}}}", param_value.to_string());
+    {{/isPrimitiveType}}
+    {{^isPrimitiveType}}
+        multipart_form = multipart_form.text("{{{baseName}}}", serde_json::to_string(&param_value)?);
+    {{/isPrimitiveType}}
     }
     {{/required}}
     {{/isFile}}
@@ -527,17 +593,17 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
         {{/isResponseFile}}
         {{^isResponseFile}}
         {{^returnType}}
-        {{#vendorExtensions.x-dtz-include-headers}}
-        Ok(headers)
-        {{/vendorExtensions.x-dtz-include-headers}}
-        {{^vendorExtensions.x-dtz-include-headers}}
-        Ok(())
-        {{/vendorExtensions.x-dtz-include-headers}}
+        Ok({{#vendorExtensions.x-dtz-include-headers}}headers{{/vendorExtensions.x-dtz-include-headers}}{{^vendorExtensions.x-dtz-include-headers}}(){{/vendorExtensions.x-dtz-include-headers}})
         {{/returnType}}
         {{#returnType}}
         let content = resp.text(){{#supportAsync}}.await{{/supportAsync}}?;
         match content_type {
+            {{^useSerdePathToError}}
             ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            {{/useSerdePathToError}}
+            {{#useSerdePathToError}}
+            ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&content)).map_err(Error::from),
+            {{/useSerdePathToError}}
             {{#vendorExtensions.x-supports-plain-text}}
             ContentType::Text => return Ok(content),
             {{/vendorExtensions.x-supports-plain-text}}

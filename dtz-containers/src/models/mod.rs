@@ -16,6 +16,8 @@ pub mod encrypted_value;
 pub use self::encrypted_value::EncryptedValue;
 pub mod error_response;
 pub use self::error_response::ErrorResponse;
+pub mod get_job_definitions_200_response_inner;
+pub use self::get_job_definitions_200_response_inner::GetJobDefinitions200ResponseInner;
 pub mod job_response;
 pub use self::job_response::JobResponse;
 pub mod job_response_env_variables_value;

@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **interval_end_ts_nanos** | **i64** |  | 
 **value** | **f64** |  | 
 **unit** | **String** |  | 
-**kind** | **String** |  | 
+**kind** | **Kind** |  (enum: Gauge, Sum, Counter) | 
 **trace_id** | Option<**String**> |  | [optional]
 **span_id** | Option<**String**> |  | [optional]
 

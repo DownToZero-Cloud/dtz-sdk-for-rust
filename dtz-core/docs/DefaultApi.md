@@ -438,8 +438,10 @@ Name | Type | Description  | Required | Notes
 
 ## get_task_history
 
-> get_task_history(task_id)
+> Vec<models::TaskRun> get_task_history(task_id)
 get execution history
+
+the latest runs of the task, newest first, at most 100. a run is kept for 35 days
 
 ### Parameters
 
@@ -450,7 +452,7 @@ Name | Type | Description  | Required | Notes
 
 ### Return type
 
- (empty response body)
+[**Vec<models::TaskRun>**](TaskRun.md)
 
 ### Authorization
 
@@ -459,7 +461,7 @@ Name | Type | Description  | Required | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

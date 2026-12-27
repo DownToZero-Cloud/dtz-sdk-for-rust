@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ RSS2Email Api
-  version: 2.0.7
+  version: 3.0.0
   description: a generated client for the DTZ RSS2Email API
   license:
     name: Apache 2.0
@@ -15,6 +15,10 @@ paths:
   /enable:
     post:
       summary: enable the service
+      description: >-
+        Gives the caller the role of the service, creates the profile of the
+        context if it has none, and starts the checks of the context's feeds.
+        Safe to call again.
       operationId: enableService
       responses:
         "200":
@@ -34,12 +38,21 @@ paths:
   /disable:
     post:
       summary: disable the service
+      description: >-
+        Stops the checks of the context's feeds, no mail is sent any more.
+        Profile and feeds stay; enable starts the checks again.
       operationId: disableService
       responses:
         "200":
           description: success
         "401":
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        "500":
+          description: internal error
           content:
             application/json:
               schema:

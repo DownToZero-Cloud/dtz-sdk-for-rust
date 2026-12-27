@@ -713,7 +713,7 @@ push log data
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**post_log_request_inner** | Option<[**Vec<models::PostLogRequestInner>**](postLog_request_inner.md)> | log data |  |
+**post_log_request_inner** | Option<[**Vec<models::PostLogRequestInner>**](PostLogRequestInner.md)> | log data |  |
 
 ### Return type
 
@@ -827,7 +827,7 @@ remote write (protobuf)
 
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
-**body** | **std::path::PathBuf** |  | [required] |
+**body** | **Vec<u8>** |  | [required] |
 **content_encoding** | Option<**String**> | snappy for a compressed body, absent for a plain one |  |
 
 ### Return type

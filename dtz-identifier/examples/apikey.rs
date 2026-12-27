@@ -6,5 +6,5 @@ pub fn main() {
     let ident = dtz_identifier::IdentityId::default();
     println!("identity: {}", ident);
     let role = dtz_identifier::RoleId::default();
-    println!("role: {}",role);
+    println!("role: {}", role);
 }

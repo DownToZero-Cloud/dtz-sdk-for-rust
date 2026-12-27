@@ -5,9 +5,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **service** | **String** |  | 
-**context_id** | [**dtz_identifier::ContextId**](dtz_identifier::ContextId.md) |  | 
+**context_id** | [**dtz_identifier::ContextId**](DtzIdentifier__ContextId.md) |  | 
 **description** | Option<**String**> |  | [optional]
-**interval_start** | [**chrono::DateTime<chrono::FixedOffset>**](chrono::DateTime<chrono::FixedOffset>.md) |  | 
+**interval_start** | [**jiff::Timestamp**](Jiff__Timestamp.md) |  | 
 **interval_end** | **String** |  | 
 **values** | [**Vec<models::ConsumptionValue>**](ConsumptionValue.md) |  | 
 

@@ -24,7 +24,8 @@ Method | HTTP request | Description
 [**list_available_contexts**](DefaultApi.md#list_available_contexts) | **GET** /context | get a list of contexts that the user has access to
 [**list_identity**](DefaultApi.md#list_identity) | **GET** /identity | get a list of all available identities
 [**new_context**](DefaultApi.md#new_context) | **POST** /context/{context_id}/new | create identity requirements for a new context
-[**new_identity**](DefaultApi.md#new_identity) | **POST** /identity | creates a new identity
+[**new_database_identity**](DefaultApi.md#new_database_identity) | **POST** /identity/database | creates the dedicated database identity of a postgres role in the current context
+[**new_identity**](DefaultApi.md#new_identity) | **POST** /identity | creates a new identity in the current context
 [**oauth_authorize**](DefaultApi.md#oauth_authorize) | **GET** /oauth/authorize | oauth authorize
 [**oauth_authorize_post**](DefaultApi.md#oauth_authorize_post) | **POST** /oauth/authorize | oauth authorize
 [**oauth_register**](DefaultApi.md#oauth_register) | **POST** /oauth/register | register oauth client
@@ -37,7 +38,7 @@ Method | HTTP request | Description
 [**update_api_key_alias**](DefaultApi.md#update_api_key_alias) | **PATCH** /me/identity/apikey/{apikey} | update the api key alias
 [**user_login**](DefaultApi.md#user_login) | **POST** /token/auth | user login
 [**user_signup**](DefaultApi.md#user_signup) | **POST** /signup | create a new identity with the given email as account email, also create an authentication with the given credentials to allow a login, creates a default context
-[**user_signup_with_redirect**](DefaultApi.md#user_signup_with_redirect) | **POST** /signup_with_redirect | create a new identity and redirect to oauth authorize instead of returning a token
+[**user_signup_with_redirect**](DefaultApi.md#user_signup_with_redirect) | **POST** /signup_with_redirect | the same as /signup, kept for older pages
 
 
 
@@ -582,10 +583,40 @@ Name | Type | Description  | Required | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 
+## new_database_identity
+
+> models::NewDatabaseIdentity200Response new_database_identity(new_database_identity_request)
+creates the dedicated database identity of a postgres role in the current context
+
+the identity `{role}@{contextId}.dtz.rocks` holds exactly one role, the scope `https://dtz.rocks/postgres/{role}/{contextId}`, and nothing a platform api accepts. the launcher mints its token for a container whose definition names the role, and the pam module of the database accepts that token as the password of the role. the caller may assume the identity afterwards 
+
+### Parameters
+
+
+Name | Type | Description  | Required | Notes
+------------- | ------------- | ------------- | ------------- | -------------
+**new_database_identity_request** | Option<[**NewDatabaseIdentityRequest**](NewDatabaseIdentityRequest.md)> | the postgres role |  |
+
+### Return type
+
+[**models::NewDatabaseIdentity200Response**](newDatabaseIdentity_200_response.md)
+
+### Authorization
+
+[dtz_oauth](../README.md#dtz_oauth), [dtz_apikey](../README.md#dtz_apikey), [dtz-cookie](../README.md#dtz-cookie)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
 ## new_identity
 
 > models::ListIdentity200ResponseIdentitiesInner new_identity(new_identity_request)
-creates a new identity
+creates a new identity in the current context
 
 ### Parameters
 
@@ -942,7 +973,7 @@ No authorization required
 
 ## user_signup
 
-> models::TokenResponse user_signup(signup_request)
+> models::ErrorResponse user_signup(signup_request)
 create a new identity with the given email as account email, also create an authentication with the given credentials to allow a login, creates a default context
 
 ### Parameters
@@ -954,7 +985,7 @@ Name | Type | Description  | Required | Notes
 
 ### Return type
 
-[**models::TokenResponse**](TokenResponse.md)
+[**models::ErrorResponse**](ErrorResponse.md)
 
 ### Authorization
 
@@ -970,10 +1001,10 @@ No authorization required
 
 ## user_signup_with_redirect
 
-> models::OauthCodeResponse user_signup_with_redirect(signup_request)
-create a new identity and redirect to oauth authorize instead of returning a token
+> models::ErrorResponse user_signup_with_redirect(signup_request)
+the same as /signup, kept for older pages
 
-Creates a new identity and its user authentication, provisions a default context, and then responds like a successful OAuth authorization request.  Instead of returning a token, the server immediately generates an authorization `code` bound to the newly created identity and default context and returns a JSON payload with a `location` field pointing to `https://dtz.rocks?code=...`.  The code can be exchanged via `/oauth/token` to retrieve an access token for the default context. 
+Creates a new identity and its user authentication, which wait for a manual approval. It answers like `/signup`; no OAuth code is issued any more. 
 
 ### Parameters
 
@@ -984,7 +1015,7 @@ Name | Type | Description  | Required | Notes
 
 ### Return type
 
-[**models::OauthCodeResponse**](OauthCodeResponse.md)
+[**models::ErrorResponse**](ErrorResponse.md)
 
 ### Authorization
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Core Api
-  version: 2.3.8
+  version: 3.0.0
   description: a generated client for the DTZ Core API
   license:
     name: Apache 2.0
@@ -303,6 +303,11 @@ paths:
                 ecoMode:
                   description: declares if the node is running in eco mode
                   type: boolean
+                secretSets:
+                  description: the host secret sets the node holds. a task that names a set in its DTZ_NODE_SECRETS is handed only to a node that lists it here
+                  type: array
+                  items:
+                    type: string
               required:
               - nodeId
               - cpuCapacity
@@ -355,6 +360,7 @@ paths:
                 $ref: '#/components/schemas/CreateTaskResponse'
     get:
       summary: get execution history
+      description: the latest runs of the task, newest first, at most 100. a run is kept for 35 days
       operationId: getTaskHistory
       parameters:
         - in: path
@@ -367,6 +373,12 @@ paths:
       responses:
         "200":
           description: success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskRun'
   /ingress:
     get:
       summary: list all ingress
@@ -1037,6 +1049,31 @@ components:
       required:
       - source
       - target
+    TaskRun:
+      type: object
+      properties:
+        executionId:
+          type: string
+          format: ExecutionId
+        taskName:
+          type: string
+        created:
+          type: string
+          format: date-time
+          description: when the run was planned
+        started:
+          type: string
+          format: date-time
+          description: when a node took the task
+        nodeId:
+          type: string
+          description: the node that took the task
+      required:
+        - executionId
+        - taskName
+        - created
+        - started
+        - nodeId
     CreateTaskResponse:
       type: object
       properties:

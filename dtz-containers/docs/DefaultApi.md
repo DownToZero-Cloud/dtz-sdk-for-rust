@@ -17,8 +17,10 @@ Method | HTTP request | Description
 [**get_domain**](DefaultApi.md#get_domain) | **GET** /domain/{domainName} | get single domain
 [**get_domains**](DefaultApi.md#get_domains) | **GET** /domain | get all domains
 [**get_job**](DefaultApi.md#get_job) | **GET** /job/{jobId} | get single job
+[**get_job_definitions**](DefaultApi.md#get_job_definitions) | **GET** /definition/job | list the stored jobs with their context
 [**get_jobs**](DefaultApi.md#get_jobs) | **GET** /job | list all jobs
 [**get_service**](DefaultApi.md#get_service) | **GET** /service/{serviceId} | get service
+[**get_service_contexts**](DefaultApi.md#get_service_contexts) | **GET** /definition/context | list the contexts that have services
 [**get_services**](DefaultApi.md#get_services) | **GET** /service | get current container services
 [**get_volume**](DefaultApi.md#get_volume) | **GET** /volume/{volumeId} | get volume
 [**get_volume_stats**](DefaultApi.md#get_volume_stats) | **GET** /volume/stats | get stats for all volumes
@@ -387,6 +389,33 @@ Name | Type | Description  | Required | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 
+## get_job_definitions
+
+> Vec<models::GetJobDefinitions200ResponseInner> get_job_definitions()
+list the stored jobs with their context
+
+a token of the infra context gets the jobs of all contexts, any other token those of its own context
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**Vec<models::GetJobDefinitions200ResponseInner>**](getJobDefinitions_200_response_inner.md)
+
+### Authorization
+
+[dtz_oauth](../README.md#dtz_oauth), [dtz_apikey](../README.md#dtz_apikey), [dtz-cookie](../README.md#dtz-cookie)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
 ## get_jobs
 
 > Vec<models::JobResponse> get_jobs()
@@ -427,6 +456,33 @@ Name | Type | Description  | Required | Notes
 ### Return type
 
 [**models::Service**](Service.md)
+
+### Authorization
+
+[dtz_oauth](../README.md#dtz_oauth), [dtz_apikey](../README.md#dtz_apikey), [dtz-cookie](../README.md#dtz-cookie)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+
+## get_service_contexts
+
+> Vec<String> get_service_contexts()
+list the contexts that have services
+
+a token of the infra context gets all contexts, any other token at most its own
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+**Vec<String>**
 
 ### Authorization
 

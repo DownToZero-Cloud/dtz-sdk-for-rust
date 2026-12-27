@@ -77,6 +77,8 @@ This endpoint does not need any parameter.
 > enable_service()
 enable the objectstore service
 
+Creates the role `objectstore/admin` of the context and gives it to the admins of the context. An admin of a context can use the object store of that context without this call; the role is what gives access to an identity that is not an admin of the context.
+
 ### Parameters
 
 This endpoint does not need any parameter.
@@ -99,7 +101,7 @@ This endpoint does not need any parameter.
 
 ## get_object
 
-> std::path::PathBuf get_object(object_path, x_dtz_realm, if_match, if_none_match)
+> Vec<u8> get_object(object_path, x_dtz_realm, if_match, if_none_match)
 Get Object
 
 ### Parameters
@@ -114,7 +116,7 @@ Name | Type | Description  | Required | Notes
 
 ### Return type
 
-[**std::path::PathBuf**](std::path::PathBuf.md)
+[**Vec<u8>**](Vec<u8>.md)
 
 ### Authorization
 
@@ -203,12 +205,12 @@ Name | Type | Description  | Required | Notes
 **object_path** | **String** | object path (may include slashes; treated as catch-all) | [required] |
 **x_dtz_expiration** | Option<**String**> | expiration of the object, format is a iso8601 duration,e.g. \"P1D\" for 1 day, \"PT2H\" for 2 hours |  |
 **x_dtz_expire_in** | Option<**String**> | expiration of the object, format is a iso8601 duration,e.g. \"P1D\" for 1 day, \"PT2H\" for 2 hours |  |
-**x_dtz_expire_at** | Option<**chrono::DateTime<chrono::FixedOffset>**> | expiration of the object, format is a rfc3339 timestamp, e.g. \"2025-04-01T13:44:00Z\" |  |
+**x_dtz_expire_at** | Option<**jiff::Timestamp**> | expiration of the object, format is a rfc3339 timestamp, e.g. \"2025-04-01T13:44:00Z\" |  |
 **x_dtz_signature** | Option<**String**> | base64 of a 64 byte ed25519 signature made by the uploader, stored with the object and returned on every read |  |
 **if_match** | Option<**String**> | write only if the current ETag is one of these (comma separated), or \"*\" for any existing object |  |
 **if_none_match** | Option<**String**> | only \"*\", write only if the object does not exist |  |
 **x_dtz_realm** | Option<**String**> | see docs https://downtozero.cloud/docs e.g. dtz-objectstore |  |
-**body** | Option<**std::path::PathBuf**> |  |  |
+**body** | Option<**Vec<u8>**> |  |  |
 
 ### Return type
 

@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**role_id** | [**dtz_identifier::RoleId**](dtz_identifier::RoleId.md) |  | 
-**abstract_role_id** | Option<[**dtz_identifier::RoleId**](dtz_identifier::RoleId.md)> |  | [optional]
+**role_id** | [**dtz_identifier::RoleId**](DtzIdentifier__RoleId.md) |  | 
+**abstract_role_id** | Option<[**dtz_identifier::RoleId**](DtzIdentifier__RoleId.md)> |  | [optional]
 **role_alias** | **String** |  | 
 **role_scope** | **String** |  | 
 **assigned_to_user** | Option<**bool**> |  | [optional]

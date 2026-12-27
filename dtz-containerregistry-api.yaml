@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Container Registry
-  version: 2.0.6
+  version: 3.0.0
   description: a generated client for the DTZ Container Registry API
   license:
     name: Apache 2.0
@@ -74,6 +74,38 @@ paths:
                 $ref: "#/components/schemas/StatsResponse"
         '401':
           description: unauthorized
+  /gc:
+    post:
+      summary: garbage collection of the caller's registry
+      description: |
+        removes the parts of uploads that were never completed within a week,
+        and blobs that no tag, digest alias or referrer reaches once they have
+        stayed unreachable for thirty days. runs under the storage credentials
+        of this instance for its own namespace; the infra context also covers
+        the shared platform images. an admin of the registry or of the context
+        may call it
+      operationId: garbageCollect
+      parameters:
+        - name: dryRun
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: report what would be removed, remove nothing
+      responses:
+        '200':
+          description: one report per namespace that was collected
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GcReport"
+        '401':
+          description: unauthorized
+        '503':
+          description: no storage credentials for the namespace, try again
   /v2/:
     get:
       summary: check authentication
@@ -125,6 +157,75 @@ paths:
           description: unauthorized
         '404':
           description: manifest not found
+    put:
+      summary: upload manifest for image and tag or digest
+      description: upload manifest document and register it by tag or digest reference
+      operationId: putImageTagManifest
+      parameters:
+        - name: image
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tag
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/vnd.docker.distribution.manifest.v2+json:
+            schema:
+              type: object
+          application/vnd.oci.image.manifest.v1+json:
+            schema:
+              type: object
+          application/vnd.oci.image.index.v1+json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: manifest uploaded
+        '400':
+          description: invalid manifest upload request
+        '401':
+          description: unauthorized
+  /v2/{image}/referrers/{digest}:
+    get:
+      summary: get referrers for image digest
+      description: returns an OCI index containing manifests that reference the subject digest
+      operationId: getImageDigestReferrers
+      parameters:
+        - name: image
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: artifactType
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: referrers index
+          headers:
+            OCI-Filters-Applied:
+              description: present when artifactType filtering was applied
+              schema:
+                type: string
+          content:
+            application/vnd.oci.image.index.v1+json:
+              schema:
+                $ref: "#/components/schemas/ReferrerResponse"
+        '401':
+          description: unauthorized
   /v2/{image}/tags/list:
     get:
       summary: get tags list
@@ -161,6 +262,38 @@ components:
           type: integer
         serverUrl:
           type: string
+    GcReport:
+      type: object
+      properties:
+        namespace:
+          type: string
+        dryRun:
+          type: boolean
+        uploadsDeleted:
+          type: integer
+          format: int64
+        marked:
+          type: integer
+          format: int64
+          description: digests found unreachable in this run
+        swept:
+          type: integer
+          format: int64
+          description: digests deleted after thirty days unreachable
+        metadataObjectsDeleted:
+          type: integer
+          format: int64
+        bytesReclaimed:
+          type: integer
+          format: int64
+        integrityIssues:
+          type: integer
+          format: int64
+          description: pointers and manifests that could not be read; nothing is deleted on their account
+        errors:
+          type: array
+          items:
+            type: string
     CatalogResponse:
       type: object
       properties:
@@ -188,35 +321,32 @@ components:
           type: array
           items:
             type: object
-            properties:
-              mediaType:
-                type: string
-              size:
-                type: integer
-              digest:
-                type: string
-              platform:
-                type: object
-        subject:
-          type: object
-          properties:
-            mediaType:
-              type: string
-            digest:
-              type: string
-            size:
-              type: integer
-            platform:
-              type: object
-              properties:
-                architecture:
-                  type: string
-                os:
-                  type: string
+    ReferrerManifest:
+      type: object
+      properties:
+        mediaType:
+          type: string
+        size:
+          type: integer
+        digest:
+          type: string
+        artifactType:
+          type: string
         annotations:
           type: object
           additionalProperties:
             type: string
+    ReferrerResponse:
+      type: object
+      properties:
+        schemaVersion:
+          type: integer
+        mediaType:
+          type: string
+        manifests:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferrerManifest"
   securitySchemes:
     dtz_auth:
       type: apiKey

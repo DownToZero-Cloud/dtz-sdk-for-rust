@@ -1,6 +1,6 @@
 [package]
 name = "dtz-containerregistry"
-version = "2.0.6"
+version = "3.0.0"
 authors = ["jens@apimeister.com"]
 description = "a generated client for the DTZ Container Registry API"
 license = "MIT OR Apache-2.0"
@@ -13,11 +13,11 @@ homepage = "https://downtozero.cloud"
 [dependencies]
 dtz-config = { workspace = true }
 serde = { workspace = true }
-serde_derive = { workspace = true }
-serde_repr = "^0.1"
+serde_repr = { workspace = true }
 serde_json = { workspace = true }
 url = { workspace = true }
 reqwest = { workspace = true }
+percent-encoding = { workspace = true }
 
 [dev-dependencies]
 dtz = { path = "../dtz" , features = ["full"] }

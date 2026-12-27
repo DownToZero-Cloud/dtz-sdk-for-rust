@@ -4,10 +4,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | [**dtz_identifier::FeedId**](dtz_identifier::FeedId.md) |  | 
+**id** | [**dtz_identifier::FeedId**](DtzIdentifier__FeedId.md) |  | 
 **url** | **String** |  | 
-**last_check** | [**chrono::DateTime<chrono::FixedOffset>**](chrono::DateTime<chrono::FixedOffset>.md) |  | 
-**last_data_found** | [**chrono::DateTime<chrono::FixedOffset>**](chrono::DateTime<chrono::FixedOffset>.md) |  | 
+**last_check** | [**jiff::Timestamp**](Jiff__Timestamp.md) |  | 
+**last_data_found** | [**jiff::Timestamp**](Jiff__Timestamp.md) |  | 
 **enabled** | **bool** |  | 
 **name** | **String** |  | 
 

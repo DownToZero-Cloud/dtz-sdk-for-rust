@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Billing Api
-  version: 2.1.4
+  version: 3.0.0
   description: a generated client for the DTZ Billing API
   license:
     name: Apache 2.0
@@ -79,6 +79,12 @@ paths:
                 properties:
                   isFunded:
                     type: boolean
+        400:
+          description: the identity is not valid
+        401:
+          description: another identity than the own one may only be asked for by an admin of the system context
+        503:
+          description: the bookings cannot be read at the moment
   /transaction:
     get:
       summary: get a transaction listing of all incoming and outgoing charges
@@ -134,15 +140,46 @@ paths:
       responses:
         200:
           description: success
-  /charge/stripe:
+        400:
+          description: an amount is negative or not a number
+        401:
+          description: the caller is not an admin of the system context
+        503:
+          description: nothing was booked or it is not certain, the same request can be sent again
+  /credit:
     post:
-      summary: stripe webhook
+      summary: book a credit or a correction
       description: |
-        stripe webhook
-        This endpoint cannot be used with service credentials. Only system credentials can update charge information.
+        books an amount on an account. a reference is booked once per account, the same request again changes nothing.
+        Only system credentials can book credits.
+      operationId: postCredit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credit'
       responses:
         200:
           description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booked:
+                    description: false if this credit was booked before
+                    type: boolean
+                  balance:
+                    description: balance of the account in euro
+                    type: number
+        400:
+          description: the identity is not valid, the amount is zero or the reference is empty or too long
+        401:
+          description: the caller is not an admin of the system context
+        409:
+          description: the reference is booked with another amount
+        503:
+          description: the bookings cannot be read or written at the moment, the same request can be sent again
 components:
   schemas:
     Transaction:
@@ -156,6 +193,30 @@ components:
           type: string
         amountMoney:
           type: number
+        amountPowerEcoMode:
+          type: number
+        amountPowerNormalMode:
+          type: number
+        description:
+          type: string
+    Credit:
+      type: object
+      properties:
+        identityId:
+          type: string
+          format: identity
+        amount:
+          description: in euro, a negative amount is a correction
+          type: number
+        reference:
+          description: names the credit within the account, at most 200 characters
+          type: string
+        description:
+          type: string
+      required:
+        - identityId
+        - amount
+        - reference
     Consumption:
       type: object
       properties:

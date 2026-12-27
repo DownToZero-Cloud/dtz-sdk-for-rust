@@ -50,6 +50,8 @@ pub mod static_content_http_header_inner;
 pub use self::static_content_http_header_inner::StaticContentHttpHeaderInner;
 pub mod storage_credentials;
 pub use self::storage_credentials::StorageCredentials;
+pub mod task_run;
+pub use self::task_run::TaskRun;
 pub mod validity;
 pub use self::validity::Validity;
 pub mod volume_mount;

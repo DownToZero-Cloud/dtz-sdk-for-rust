@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**role_id** | [**dtz_identifier::RoleId**](dtz_identifier::RoleId.md) |  | 
+**role_id** | [**dtz_identifier::RoleId**](DtzIdentifier__RoleId.md) |  | 
 **role_alias** | Option<**String**> |  | [optional]
 **role_scope** | **String** |  | 
 

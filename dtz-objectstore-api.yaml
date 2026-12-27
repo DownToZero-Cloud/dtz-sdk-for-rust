@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Objectstore
-  version: 2.3.1
+  version: 3.0.0
   description: a generated client for the DTZ Objectstore API
   license:
     name: Apache 2.0
@@ -23,6 +23,11 @@ paths:
   /enable:
     post:
       summary: enable the objectstore service
+      description: >-
+        Creates the role `objectstore/admin` of the context and gives it to the
+        admins of the context. An admin of a context can use the object store
+        of that context without this call; the role is what gives access to an
+        identity that is not an admin of the context.
       operationId: enableService
       responses:
         "200":

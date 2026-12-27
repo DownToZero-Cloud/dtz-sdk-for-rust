@@ -51,11 +51,7 @@ async fn update_if_unchanged(config: &dtz::Configuration, key: &str) {
 /// takes the lease `key` for a minute, renews it once and gives it back
 async fn hold_lease(config: &dtz::Configuration, key: &str) {
     // unique for this holder: the ETag names the content, not the write
-    let me = format!(
-        "{}-{:?}",
-        std::process::id(),
-        std::time::SystemTime::now()
-    );
+    let me = format!("{}-{:?}", std::process::id(), std::time::SystemTime::now());
 
     // take it, only if nobody holds it
     let headers = PutObjectHeaders {
