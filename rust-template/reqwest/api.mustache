@@ -8,16 +8,16 @@ use crate::{apis::ResponseContent, models};
 use super::{Error, ContentType};
 use dtz_config::Configuration;
 
-fn build_url(config: &Configuration) -> String {
+fn build_url(config: &Configuration, svc_url: &str) -> String {
     if let Some(base_path) = &config.base_path {
         let base = url::Url::parse(base_path).unwrap();
-        let mut target_url = url::Url::parse(crate::apis::SVC_URL).unwrap();
+        let mut target_url = url::Url::parse(svc_url).unwrap();
         let _ = target_url.set_scheme(base.scheme());
         let _ = target_url.set_port(base.port());
         let _ = target_url.set_host(Some(base.host_str().unwrap()));
         format!("{target_url}")
     } else {
-        crate::apis::SVC_URL.to_string()
+        svc_url.to_string()
     }
 }
 
@@ -194,7 +194,7 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{/headerParams}}
 {{/vendorExtensions.x-group-parameters}}
 
-    let uri_str = format!("{}{{{path}}}", build_url(configuration){{#pathParams}}, {{{baseName}}}={{#isString}}crate::apis::urlencode({{/isString}}{{{vendorExtensions.x-rust-param-identifier}}}{{^required}}.unwrap(){{/required}}{{#required}}{{#isNullable}}.unwrap(){{/isNullable}}{{/required}}{{#isArray}}.join(",").as_ref(){{/isArray}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}.to_string(){{/isContainer}}{{/isPrimitiveType}}{{/isUuid}}{{/isString}}{{#isString}}){{/isString}}{{/pathParams}});
+    let uri_str = format!("{}{{{path}}}", build_url(configuration, {{^servers}}crate::apis::SVC_URL{{/servers}}{{#servers}}{{#-first}}"{{{url}}}"{{/-first}}{{/servers}}){{#pathParams}}, {{{baseName}}}={{#isString}}crate::apis::urlencode({{/isString}}{{{vendorExtensions.x-rust-param-identifier}}}{{^required}}.unwrap(){{/required}}{{#required}}{{#isNullable}}.unwrap(){{/isNullable}}{{/required}}{{#isArray}}.join(",").as_ref(){{/isArray}}{{^isString}}{{^isUuid}}{{^isPrimitiveType}}{{^isContainer}}.to_string(){{/isContainer}}{{/isPrimitiveType}}{{/isUuid}}{{/isString}}{{#isString}}){{/isString}}{{/pathParams}});
     let mut req_builder = configuration.client.request(reqwest::Method::{{{httpMethod}}}, &uri_str);
 
     {{#hasHeaderParams}}
@@ -492,7 +492,7 @@ pub {{#supportAsync}}async {{/supportAsync}}fn {{{operationId}}}(configuration: 
     {{#hasBodyParam}}
     {{#bodyParams}}
     {{#isFile}}
-    req_builder = req_builder.body({{{vendorExtensions.x-rust-param-identifier}}}.unwrap_or_default());
+    req_builder = req_builder.body({{{vendorExtensions.x-rust-param-identifier}}}{{^required}}.unwrap_or_default(){{/required}});
     {{/isFile}}
     {{^isFile}}
     req_builder = req_builder.json(&{{{vendorExtensions.x-rust-param-identifier}}});

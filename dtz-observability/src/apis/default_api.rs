@@ -16,19 +16,49 @@ use crate::{apis::ResponseContent, models};
 use super::{Error, ContentType};
 use dtz_config::Configuration;
 
-fn build_url(config: &Configuration) -> String {
+fn build_url(config: &Configuration, svc_url: &str) -> String {
     if let Some(base_path) = &config.base_path {
         let base = url::Url::parse(base_path).unwrap();
-        let mut target_url = url::Url::parse(crate::apis::SVC_URL).unwrap();
+        let mut target_url = url::Url::parse(svc_url).unwrap();
         let _ = target_url.set_scheme(base.scheme());
         let _ = target_url.set_port(base.port());
         let _ = target_url.set_host(Some(base.host_str().unwrap()));
         format!("{target_url}")
     } else {
-        crate::apis::SVC_URL.to_string()
+        svc_url.to_string()
     }
 }
 
+/// struct for passing optional header parameters to the method [`post_write`]
+#[derive(Clone, Debug, Default)]
+pub struct PostWriteHeaders {
+    /// snappy for a compressed body, absent for a plain one
+    pub content_encoding: Option<String>,
+}
+
+/// struct for typed errors of method [`admin_clean_tombstones`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AdminCleanTombstonesError {
+    Status500(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`admin_delete_series`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AdminDeleteSeriesError {
+    Status500(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`admin_snapshot`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum AdminSnapshotError {
+    Status500(),
+    UnknownValue(serde_json::Value),
+}
 
 /// struct for typed errors of method [`disable`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -41,6 +71,13 @@ pub enum DisableError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum EnableError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_alerts`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetAlertsError {
     UnknownValue(serde_json::Value),
 }
 
@@ -79,10 +116,73 @@ pub enum GetMetricMetadataError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`get_query_exemplars`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetQueryExemplarsError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_rules`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetRulesError {
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`get_stats`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum GetStatsError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_status_config`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetStatusConfigError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_status_flags`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetStatusFlagsError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_status_runtimeinfo`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetStatusRuntimeinfoError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_status_tsdb`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetStatusTsdbError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_status_walreplay`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetStatusWalreplayError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_targets`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetTargetsError {
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`get_targets_metadata`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GetTargetsMetadataError {
     UnknownValue(serde_json::Value),
 }
 
@@ -136,6 +236,26 @@ pub enum PostPrometheusError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`post_prometheus_metric`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum PostPrometheusMetricError {
+    Status400(),
+    Status401(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`post_write`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum PostWriteError {
+    Status400(),
+    Status401(),
+    Status415(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`query_log_activity`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -167,6 +287,16 @@ pub enum QueryPrometheusError {
     Status400(),
     Status401(),
     Status422(),
+    Status503(),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`query_prometheus_metrics`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum QueryPrometheusMetricsError {
+    Status400(),
+    Status401(),
     Status503(),
     UnknownValue(serde_json::Value),
 }
@@ -205,9 +335,90 @@ pub enum QueryRangePrometheusPostError {
 }
 
 
+pub async fn admin_clean_tombstones(configuration: &Configuration) -> Result<(), Error<AdminCleanTombstonesError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/admin/tsdb/clean_tombstones", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<AdminCleanTombstonesError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn admin_delete_series(configuration: &Configuration) -> Result<(), Error<AdminDeleteSeriesError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/admin/tsdb/delete_series", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<AdminDeleteSeriesError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn admin_snapshot(configuration: &Configuration) -> Result<(), Error<AdminSnapshotError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/admin/tsdb/snapshot", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<AdminSnapshotError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
 pub async fn disable(configuration: &Configuration) -> Result<(), Error<DisableError>> {
 
-    let uri_str = format!("{}/disable", build_url(configuration));
+    let uri_str = format!("{}/disable", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -234,7 +445,7 @@ pub async fn disable(configuration: &Configuration) -> Result<(), Error<DisableE
 
 pub async fn enable(configuration: &Configuration) -> Result<(), Error<EnableError>> {
 
-    let uri_str = format!("{}/enable", build_url(configuration));
+    let uri_str = format!("{}/enable", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -259,9 +470,47 @@ pub async fn enable(configuration: &Configuration) -> Result<(), Error<EnableErr
     }
 }
 
+pub async fn get_alerts(configuration: &Configuration) -> Result<serde_json::Value, Error<GetAlertsError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/alerts", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetAlertsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
 pub async fn get_build_info(configuration: &Configuration) -> Result<models::GetBuildInfo200Response, Error<GetBuildInfoError>> {
 
-    let uri_str = format!("{}/prometheus/api/v1/status/buildinfo", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/status/buildinfo", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -299,7 +548,7 @@ pub async fn get_build_info(configuration: &Configuration) -> Result<models::Get
 
 pub async fn get_log_activity(configuration: &Configuration) -> Result<Vec<models::GetLogActivity200ResponseInner>, Error<GetLogActivityError>> {
 
-    let uri_str = format!("{}/log/activity", build_url(configuration));
+    let uri_str = format!("{}/log/activity", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -337,7 +586,7 @@ pub async fn get_log_activity(configuration: &Configuration) -> Result<Vec<model
 
 pub async fn get_log_attributes(configuration: &Configuration) -> Result<Vec<models::GetLogAttributes200ResponseInner>, Error<GetLogAttributesError>> {
 
-    let uri_str = format!("{}/log/attribute", build_url(configuration));
+    let uri_str = format!("{}/log/attribute", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -375,7 +624,7 @@ pub async fn get_log_attributes(configuration: &Configuration) -> Result<Vec<mod
 
 pub async fn get_logs(configuration: &Configuration) -> Result<Vec<models::DtzLogsInner>, Error<GetLogsError>> {
 
-    let uri_str = format!("{}/log", build_url(configuration));
+    let uri_str = format!("{}/log", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -411,12 +660,25 @@ pub async fn get_logs(configuration: &Configuration) -> Result<Vec<models::DtzLo
     }
 }
 
-pub async fn get_metric_metadata(configuration: &Configuration) -> Result<models::GetMetricMetadata200Response, Error<GetMetricMetadataError>> {
+pub async fn get_metric_metadata(configuration: &Configuration, metric: Option<&str>, limit: Option<i32>, limit_per_metric: Option<i32>) -> Result<models::GetMetricMetadata200Response, Error<GetMetricMetadataError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_metric = metric;
+    let p_query_limit = limit;
+    let p_query_limit_per_metric = limit_per_metric;
 
-    let uri_str = format!("{}/prometheus/api/v1/metadata", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/metadata", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
+    if let Some(ref param_value) = p_query_metric {
+        req_builder = req_builder.query(&[("metric", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit_per_metric {
+        req_builder = req_builder.query(&[("limit_per_metric", &param_value.to_string())]);
+    }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
     };
@@ -449,9 +711,85 @@ pub async fn get_metric_metadata(configuration: &Configuration) -> Result<models
     }
 }
 
+pub async fn get_query_exemplars(configuration: &Configuration) -> Result<serde_json::Value, Error<GetQueryExemplarsError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/query_exemplars", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetQueryExemplarsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_rules(configuration: &Configuration) -> Result<serde_json::Value, Error<GetRulesError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/rules", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetRulesError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
 pub async fn get_stats(configuration: &Configuration) -> Result<models::GetStats200Response, Error<GetStatsError>> {
 
-    let uri_str = format!("{}/stats", build_url(configuration));
+    let uri_str = format!("{}/stats", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -487,14 +825,301 @@ pub async fn get_stats(configuration: &Configuration) -> Result<models::GetStats
     }
 }
 
-pub async fn list_label_values(configuration: &Configuration, label: &str) -> Result<models::ListLabelValues200Response, Error<ListLabelValuesError>> {
-    // add a prefix to parameters to efficiently prevent name collisions
-    let p_path_label = label;
+pub async fn get_status_config(configuration: &Configuration) -> Result<serde_json::Value, Error<GetStatusConfigError>> {
 
-    let uri_str = format!("{}/prometheus/api/v1/label/{label}/values", build_url(configuration), label=crate::apis::urlencode(p_path_label));
+    let uri_str = format!("{}/prometheus/api/v1/status/config", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetStatusConfigError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_status_flags(configuration: &Configuration) -> Result<serde_json::Value, Error<GetStatusFlagsError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/status/flags", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetStatusFlagsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_status_runtimeinfo(configuration: &Configuration) -> Result<serde_json::Value, Error<GetStatusRuntimeinfoError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/status/runtimeinfo", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetStatusRuntimeinfoError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_status_tsdb(configuration: &Configuration, limit: Option<i32>) -> Result<serde_json::Value, Error<GetStatusTsdbError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_limit = limit;
+
+    let uri_str = format!("{}/prometheus/api/v1/status/tsdb", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetStatusTsdbError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_status_walreplay(configuration: &Configuration) -> Result<serde_json::Value, Error<GetStatusWalreplayError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/status/walreplay", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetStatusWalreplayError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_targets(configuration: &Configuration) -> Result<serde_json::Value, Error<GetTargetsError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/targets", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetTargetsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn get_targets_metadata(configuration: &Configuration) -> Result<serde_json::Value, Error<GetTargetsMetadataError>> {
+
+    let uri_str = format!("{}/prometheus/api/v1/targets/metadata", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `serde_json::Value`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `serde_json::Value`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<GetTargetsMetadataError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn list_label_values(configuration: &Configuration, label: &str, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>, limit: Option<i32>) -> Result<models::ListLabelValues200Response, Error<ListLabelValuesError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_path_label = label;
+    let p_query_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
+    let p_query_start = start;
+    let p_query_end = end;
+    let p_query_limit = limit;
+
+    let uri_str = format!("{}/prometheus/api/v1/label/{label}/values", build_url(configuration, crate::apis::SVC_URL), label=crate::apis::urlencode(p_path_label));
+    let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
+
+
+    if let Some(ref param_value) = p_query_match_left_square_bracket_right_square_bracket {
+        req_builder = req_builder.query(&[("match[]", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_start {
+        req_builder = req_builder.query(&[("start", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_end {
+        req_builder = req_builder.query(&[("end", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
     };
@@ -527,12 +1152,29 @@ pub async fn list_label_values(configuration: &Configuration, label: &str) -> Re
     }
 }
 
-pub async fn list_labels(configuration: &Configuration) -> Result<models::ListLabelValues200Response, Error<ListLabelsError>> {
+pub async fn list_labels(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>, limit: Option<i32>) -> Result<models::ListLabelValues200Response, Error<ListLabelsError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_query_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
+    let p_query_start = start;
+    let p_query_end = end;
+    let p_query_limit = limit;
 
-    let uri_str = format!("{}/prometheus/api/v1/labels", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/labels", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
+    if let Some(ref param_value) = p_query_match_left_square_bracket_right_square_bracket {
+        req_builder = req_builder.query(&[("match[]", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_start {
+        req_builder = req_builder.query(&[("start", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_end {
+        req_builder = req_builder.query(&[("end", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
     };
@@ -565,13 +1207,14 @@ pub async fn list_labels(configuration: &Configuration) -> Result<models::ListLa
     }
 }
 
-pub async fn list_series(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>) -> Result<serde_json::Value, Error<ListSeriesError>> {
+pub async fn list_series(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>, limit: Option<i32>) -> Result<serde_json::Value, Error<ListSeriesError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_query_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
     let p_query_start = start;
     let p_query_end = end;
+    let p_query_limit = limit;
 
-    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -583,6 +1226,9 @@ pub async fn list_series(configuration: &Configuration, match_left_square_bracke
     }
     if let Some(ref param_value) = p_query_end {
         req_builder = req_builder.query(&[("end", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
     }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
@@ -616,13 +1262,14 @@ pub async fn list_series(configuration: &Configuration, match_left_square_bracke
     }
 }
 
-pub async fn list_series_post(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>) -> Result<serde_json::Value, Error<ListSeriesPostError>> {
+pub async fn list_series_post(configuration: &Configuration, match_left_square_bracket_right_square_bracket: Option<&str>, start: Option<&str>, end: Option<&str>, limit: Option<i32>) -> Result<serde_json::Value, Error<ListSeriesPostError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_form_match_left_square_bracket_right_square_bracket = match_left_square_bracket_right_square_bracket;
     let p_form_start = start;
     let p_form_end = end;
+    let p_form_limit = limit;
 
-    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/series", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -641,6 +1288,9 @@ pub async fn list_series_post(configuration: &Configuration, match_left_square_b
     }
     if let Some(param_value) = p_form_end {
         multipart_form_params.insert("end", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_limit {
+        multipart_form_params.insert("limit", param_value.to_string());
     }
     req_builder = req_builder.form(&multipart_form_params);
 
@@ -673,7 +1323,7 @@ pub async fn post_log(configuration: &Configuration, post_log_request_inner: Opt
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_post_log_request_inner = post_log_request_inner;
 
-    let uri_str = format!("{}/log/push", build_url(configuration));
+    let uri_str = format!("{}/log/push", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -703,7 +1353,7 @@ pub async fn post_metric(configuration: &Configuration, dtz_metric: Option<Vec<m
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_dtz_metric = dtz_metric;
 
-    let uri_str = format!("{}/metric", build_url(configuration));
+    let uri_str = format!("{}/metric", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -733,7 +1383,7 @@ pub async fn post_prometheus(configuration: &Configuration, body: Option<&str>) 
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_body = body;
 
-    let uri_str = format!("{}/prometheus", build_url(configuration));
+    let uri_str = format!("{}/prometheus", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -759,11 +1409,78 @@ pub async fn post_prometheus(configuration: &Configuration, body: Option<&str>) 
     }
 }
 
+/// The 2026-12-25 model, side by side with /metric. Same shape as DtzMetric, but `kind` is a Prometheus metric type.
+pub async fn post_prometheus_metric(configuration: &Configuration, prometheus_metric: Option<Vec<models::PrometheusMetric>>) -> Result<(), Error<PostPrometheusMetricError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_body_prometheus_metric = prometheus_metric;
+
+    let uri_str = format!("{}/2026-12-25/metric", build_url(configuration, "https://observability.dtz.rocks/api"));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    req_builder = req_builder.json(&p_body_prometheus_metric);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<PostPrometheusMetricError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn post_write(configuration: &Configuration, body: Vec<u8>, headers: Option<PostWriteHeaders>) -> Result<(), Error<PostWriteError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_body_body = body;
+
+    let uri_str = format!("{}/prometheus/api/v1/write", build_url(configuration, crate::apis::SVC_URL));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+    // Apply optional headers from the headers struct
+    if let Some(h) = &headers {
+        if let Some(param_value) = h.content_encoding.as_ref() {
+            req_builder = req_builder.header("Content-Encoding", param_value.to_string());
+        }
+    }
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    req_builder = req_builder.body(p_body_body);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<PostWriteError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
 pub async fn query_log_activity(configuration: &Configuration, query_logs_request: Option<models::QueryLogsRequest>) -> Result<Vec<models::GetLogActivity200ResponseInner>, Error<QueryLogActivityError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_query_logs_request = query_logs_request;
 
-    let uri_str = format!("{}/log/activity", build_url(configuration));
+    let uri_str = format!("{}/log/activity", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -804,7 +1521,7 @@ pub async fn query_logs(configuration: &Configuration, query_logs_request: Optio
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_query_logs_request = query_logs_request;
 
-    let uri_str = format!("{}/log", build_url(configuration));
+    let uri_str = format!("{}/log", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -846,7 +1563,7 @@ pub async fn query_metrics(configuration: &Configuration, metric_query_request: 
     // add a prefix to parameters to efficiently prevent name collisions
     let p_body_metric_query_request = metric_query_request;
 
-    let uri_str = format!("{}/metric/query", build_url(configuration));
+    let uri_str = format!("{}/metric/query", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -883,13 +1600,15 @@ pub async fn query_metrics(configuration: &Configuration, metric_query_request: 
     }
 }
 
-pub async fn query_prometheus(configuration: &Configuration, query: &str, time: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusError>> {
+pub async fn query_prometheus(configuration: &Configuration, query: &str, time: Option<&str>, timeout: Option<&str>, limit: Option<i32>, stats: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_query_query = query;
     let p_query_time = time;
     let p_query_timeout = timeout;
+    let p_query_limit = limit;
+    let p_query_stats = stats;
 
-    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -899,6 +1618,12 @@ pub async fn query_prometheus(configuration: &Configuration, query: &str, time: 
     }
     if let Some(ref param_value) = p_query_timeout {
         req_builder = req_builder.query(&[("timeout", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_stats {
+        req_builder = req_builder.query(&[("stats", &param_value.to_string())]);
     }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
@@ -932,13 +1657,57 @@ pub async fn query_prometheus(configuration: &Configuration, query: &str, time: 
     }
 }
 
-pub async fn query_prometheus_post(configuration: &Configuration, query: Option<&str>, time: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusPostError>> {
+/// The 2026-12-25 counterpart of /metric/query: same request and paging, Prometheus type names as `kind`.
+pub async fn query_prometheus_metrics(configuration: &Configuration, metric_query_request: models::MetricQueryRequest) -> Result<models::PrometheusMetricQueryResponse, Error<QueryPrometheusMetricsError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_body_metric_query_request = metric_query_request;
+
+    let uri_str = format!("{}/2026-12-25/metric/query", build_url(configuration, "https://observability.dtz.rocks/api"));
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+
+    if let Some(ref token) = configuration.oauth_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    if let Some(ref value) = configuration.api_key {
+        req_builder = req_builder.header("X-API-KEY", value);
+    };
+    req_builder = req_builder.json(&p_body_metric_query_request);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("application/octet-stream");
+    let content_type = super::ContentType::from(content_type);
+
+    if !status.is_client_error() && !status.is_server_error() {
+        let content = resp.text().await?;
+        match content_type {
+            ContentType::Json => serde_json::from_str(&content).map_err(Error::from),
+            ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::PrometheusMetricQueryResponse`"))),
+            ContentType::Unsupported(unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{unknown_type}` content type response that cannot be converted to `models::PrometheusMetricQueryResponse`")))),
+        }
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<QueryPrometheusMetricsError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+pub async fn query_prometheus_post(configuration: &Configuration, query: Option<&str>, time: Option<&str>, timeout: Option<&str>, limit: Option<i32>, stats: Option<&str>) -> Result<serde_json::Value, Error<QueryPrometheusPostError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_form_query = query;
     let p_form_time = time;
     let p_form_timeout = timeout;
+    let p_form_limit = limit;
+    let p_form_stats = stats;
 
-    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/query", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -957,6 +1726,12 @@ pub async fn query_prometheus_post(configuration: &Configuration, query: Option<
     }
     if let Some(param_value) = p_form_timeout {
         multipart_form_params.insert("timeout", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_limit {
+        multipart_form_params.insert("limit", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_stats {
+        multipart_form_params.insert("stats", param_value.to_string());
     }
     req_builder = req_builder.form(&multipart_form_params);
 
@@ -985,15 +1760,17 @@ pub async fn query_prometheus_post(configuration: &Configuration, query: Option<
     }
 }
 
-pub async fn query_range_prometheus(configuration: &Configuration, query: &str, start: &str, end: &str, step: &str, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusError>> {
+pub async fn query_range_prometheus(configuration: &Configuration, query: &str, start: &str, end: &str, step: &str, timeout: Option<&str>, limit: Option<i32>, stats: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_query_query = query;
     let p_query_start = start;
     let p_query_end = end;
     let p_query_step = step;
     let p_query_timeout = timeout;
+    let p_query_limit = limit;
+    let p_query_stats = stats;
 
-    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::GET, &uri_str);
 
 
@@ -1003,6 +1780,12 @@ pub async fn query_range_prometheus(configuration: &Configuration, query: &str, 
     req_builder = req_builder.query(&[("step", &p_query_step.to_string())]);
     if let Some(ref param_value) = p_query_timeout {
         req_builder = req_builder.query(&[("timeout", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_limit {
+        req_builder = req_builder.query(&[("limit", &param_value.to_string())]);
+    }
+    if let Some(ref param_value) = p_query_stats {
+        req_builder = req_builder.query(&[("stats", &param_value.to_string())]);
     }
     if let Some(ref token) = configuration.oauth_access_token {
         req_builder = req_builder.bearer_auth(token.to_owned());
@@ -1036,15 +1819,17 @@ pub async fn query_range_prometheus(configuration: &Configuration, query: &str, 
     }
 }
 
-pub async fn query_range_prometheus_post(configuration: &Configuration, query: Option<&str>, start: Option<&str>, end: Option<&str>, step: Option<&str>, timeout: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusPostError>> {
+pub async fn query_range_prometheus_post(configuration: &Configuration, query: Option<&str>, start: Option<&str>, end: Option<&str>, step: Option<&str>, timeout: Option<&str>, limit: Option<i32>, stats: Option<&str>) -> Result<serde_json::Value, Error<QueryRangePrometheusPostError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_form_query = query;
     let p_form_start = start;
     let p_form_end = end;
     let p_form_step = step;
     let p_form_timeout = timeout;
+    let p_form_limit = limit;
+    let p_form_stats = stats;
 
-    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration));
+    let uri_str = format!("{}/prometheus/api/v1/query_range", build_url(configuration, crate::apis::SVC_URL));
     let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
 
 
@@ -1069,6 +1854,12 @@ pub async fn query_range_prometheus_post(configuration: &Configuration, query: O
     }
     if let Some(param_value) = p_form_timeout {
         multipart_form_params.insert("timeout", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_limit {
+        multipart_form_params.insert("limit", param_value.to_string());
+    }
+    if let Some(param_value) = p_form_stats {
+        multipart_form_params.insert("stats", param_value.to_string());
     }
     req_builder = req_builder.form(&multipart_form_params);
 

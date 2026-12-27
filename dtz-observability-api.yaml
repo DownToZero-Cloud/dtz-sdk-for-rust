@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Observability
-  version: 2.0.7
+  version: 2.0.9
   description: a generated client for the DTZ Observability API
   license:
     name: Apache 2.0
@@ -219,6 +219,57 @@ paths:
           description: not authorized
         "503":
           description: the query took too long
+  /2026-12-25/metric:
+    servers:
+    - url: https://observability.dtz.rocks/api
+    post:
+      summary: push metric data (Prometheus model)
+      description: >-
+        The 2026-12-25 model, side by side with /metric. Same shape as
+        DtzMetric, but `kind` is a Prometheus metric type.
+      operationId: postPrometheusMetric
+      requestBody:
+        description: metric data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrometheusMetrics'
+      responses:
+        "200":
+          description: success
+        "400":
+          description: invalid json
+        "401":
+          description: not authorized
+  /2026-12-25/metric/query:
+    servers:
+    - url: https://observability.dtz.rocks/api
+    post:
+      summary: read the stored rows of one metric (Prometheus model)
+      description: >-
+        The 2026-12-25 counterpart of /metric/query: same request and
+        paging, Prometheus type names as `kind`.
+      operationId: queryPrometheusMetrics
+      requestBody:
+        description: metric query
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricQueryRequest'
+      responses:
+        "200":
+          description: one page of rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrometheusMetricQueryResponse'
+        "400":
+          description: the request is outside the bounds of the route, the body says why
+        "401":
+          description: not authorized
+        "503":
+          description: the query took too long
   /prometheus:
     post:
       summary: Push endpoint for prometheus data.
@@ -245,6 +296,26 @@ paths:
             type: string
           required: true
           description: name of the label
+        - in: query
+          name: match[]
+          schema:
+            type: string
+          description: series selector
+        - in: query
+          name: start
+          schema:
+            type: string
+          description: seconds since the epoch or RFC 3339; a day before end when absent
+        - in: query
+          name: end
+          schema:
+            type: string
+          description: seconds since the epoch or RFC 3339; defaults to now
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most results to return; 0 or none for all
       responses:
         "200":
           description: prometheus format
@@ -263,6 +334,27 @@ paths:
     get:
       summary: list all available labels
       operationId: listLabels
+      parameters:
+        - in: query
+          name: match[]
+          schema:
+            type: string
+          description: series selector
+        - in: query
+          name: start
+          schema:
+            type: string
+          description: seconds since the epoch or RFC 3339; a day before end when absent
+        - in: query
+          name: end
+          schema:
+            type: string
+          description: seconds since the epoch or RFC 3339; defaults to now
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most results to return; 0 or none for all
       responses:
         "200":
           description: prometheus format
@@ -296,6 +388,16 @@ paths:
           name: timeout
           schema:
             type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most results to return; 0 or none for all
+        - in: query
+          name: stats
+          schema:
+            type: string
+          description: true or all adds query statistics
       responses:
         "200":
           description: prometheus format
@@ -326,6 +428,10 @@ paths:
                 time:
                   type: string
                 timeout:
+                  type: string
+                limit:
+                  type: integer
+                stats:
                   type: string
       responses:
         "200":
@@ -372,6 +478,16 @@ paths:
           name: timeout
           schema:
             type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most results to return; 0 or none for all
+        - in: query
+          name: stats
+          schema:
+            type: string
+          description: true or all adds query statistics
       responses:
         "200":
           description: prometheus format
@@ -407,6 +523,10 @@ paths:
                   type: string
                 timeout:
                   type: string
+                limit:
+                  type: integer
+                stats:
+                  type: string
       responses:
         "200":
           description: prometheus format
@@ -439,6 +559,11 @@ paths:
           name: end
           schema:
             type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most results to return; 0 or none for all
       responses:
         "200":
           description: prometheus format
@@ -462,6 +587,8 @@ paths:
                   type: string
                 end:
                   type: string
+                limit:
+                  type: integer
       responses:
         "200":
           description: prometheus format
@@ -473,6 +600,22 @@ paths:
     get:
       summary: query metric metadata
       operationId: getMetricMetadata
+      parameters:
+        - in: query
+          name: metric
+          schema:
+            type: string
+          description: only this metric
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: the most metrics to return
+        - in: query
+          name: limit_per_metric
+          schema:
+            type: integer
+          description: the most entries per metric
       responses:
         "200":
           description: prometheus format
@@ -485,6 +628,171 @@ paths:
                     type: string
                   data:
                     type: object
+  /prometheus/api/v1/query_exemplars:
+    get:
+      summary: exemplars (discarded at ingest, always empty)
+      operationId: getQueryExemplars
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/rules:
+    get:
+      summary: recording and alerting rules (DTZ has none)
+      operationId: getRules
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/alerts:
+    get:
+      summary: active alerts (DTZ has no alerting engine)
+      operationId: getAlerts
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/targets:
+    get:
+      summary: scrape targets (DTZ ingests pushes, none exist)
+      operationId: getTargets
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/targets/metadata:
+    get:
+      summary: target metadata (DTZ has no scrape targets)
+      operationId: getTargetsMetadata
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/status/config:
+    get:
+      summary: server configuration (none)
+      operationId: getStatusConfig
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/status/flags:
+    get:
+      summary: server flags (none; configuration is environment)
+      operationId: getStatusFlags
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/status/runtimeinfo:
+    get:
+      summary: runtime information of the service
+      operationId: getStatusRuntimeinfo
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/status/tsdb:
+    get:
+      summary: series statistics of the last day of the caller's context
+      operationId: getStatusTsdb
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: entries per statistic, 1 to 10000, 10 when absent
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/status/walreplay:
+    get:
+      summary: WAL replay status (no WAL)
+      operationId: getStatusWalreplay
+      responses:
+        "200":
+          description: prometheus format
+          content:
+            application/json:
+              schema:
+                type: object
+  /prometheus/api/v1/write:
+    post:
+      summary: remote write (protobuf)
+      operationId: postWrite
+      parameters:
+        - in: header
+          name: Content-Encoding
+          schema:
+            type: string
+          description: snappy for a compressed body, absent for a plain one
+      requestBody:
+        required: true
+        content:
+          application/x-protobuf:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "204":
+          description: accepted
+        "400":
+          description: undecodable payload, or native histograms, which are not stored
+        "401":
+          description: not authorized
+        "415":
+          description: not a remote write 1.0 message
+        "503":
+          description: queue full, nothing was stored, send the request again
+  /prometheus/api/v1/admin/tsdb/delete_series:
+    post:
+      summary: "delete series (disabled: DTZ deletes nothing by request)"
+      operationId: adminDeleteSeries
+      responses:
+        "500":
+          description: admin APIs disabled
+  /prometheus/api/v1/admin/tsdb/snapshot:
+    post:
+      summary: "snapshot TSDB (disabled: no TSDB blocks)"
+      operationId: adminSnapshot
+      responses:
+        "500":
+          description: admin APIs disabled
+  /prometheus/api/v1/admin/tsdb/clean_tombstones:
+    post:
+      summary: "clean tombstones (disabled: no tombstones)"
+      operationId: adminCleanTombstones
+      responses:
+        "500":
+          description: admin APIs disabled
   /prometheus/api/v1/status/buildinfo:
     get:
       summary: retreive build information about the dtz backend
@@ -594,6 +902,61 @@ components:
           description: cursor of the following page, absent after the last page
       required:
         - metrics
+    PrometheusMetrics:
+      type: array
+      items:
+        $ref: '#/components/schemas/PrometheusMetric'
+    PrometheusMetricQueryResponse:
+      type: object
+      properties:
+        metrics:
+          $ref: '#/components/schemas/PrometheusMetrics'
+        next:
+          type: string
+          description: cursor of the following page, absent after the last page
+      required:
+        - metrics
+    PrometheusMetric:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+        intervalStartTsNanos:
+          type: integer
+          format: int64
+        intervalEndTsNanos:
+          type: integer
+          format: int64
+        value:
+          type: number
+        unit:
+          type: string
+        kind:
+          type: string
+          enum:
+            - gauge
+            - counter
+            - histogram
+            - summary
+            - info
+            - state_set
+            - unknown
+        traceId:
+          type: string
+        spanId:
+          type: string
+      required:
+        - name
+        - value
+        - intervalEndTsNanos
+        - unit
+        - kind
     DtzMetric:
       type: object
       properties:
