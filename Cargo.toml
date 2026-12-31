@@ -24,7 +24,7 @@ dtz-containers = { version = "=3.0.0", path = "./dtz-containers" }
 dtz-core = { version = "=3.0.0", path = "./dtz-core" }
 dtz-identifier = { version = "1.5.4", path = "./dtz-identifier" }
 dtz-identity = { version = "=3.0.0", path = "./dtz-identity" }
-dtz-objectstore = { version = "=3.0.0", path = "./dtz-objectstore" }
+dtz-objectstore = { version = "=3.1.0", path = "./dtz-objectstore" }
 dtz-observability = { version = "=3.0.0", path = "./dtz-observability" }
 dtz-rss2email = { version = "=3.0.0", path = "./dtz-rss2email" }
 serde = { version = "1", features = ["derive"] }

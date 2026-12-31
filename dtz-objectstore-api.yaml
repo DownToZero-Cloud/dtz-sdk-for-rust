@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DTZ Objectstore
-  version: 3.0.0
+  version: 3.1.0
   description: a generated client for the DTZ Objectstore API
   license:
     name: Apache 2.0
@@ -47,12 +47,41 @@ paths:
   /disable:
     post:
       summary: disable the objectstore service, this operation removes all users from the storage and also deletes all content stored in the objectstore
+      description: >-
+        Deletes every object of the context and then takes the role `objectstore/admin` from everybody who holds
+        it. This cannot be undone. Data that other services keep for the context, such as volumes, is not deleted.
+        Only an admin of the context can call it. If it answers 502 or 503, a part of the objects is left; the
+        next call continues.
       operationId: disableService
       responses:
         "200":
-          description: service disabled
+          description: service disabled, all objects are deleted
         "401":
           description: unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        "403":
+          description: the service cannot be disabled in this context
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        "500":
+          description: the objects are deleted, but not all roles could be removed; call again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        "502":
+          description: not all objects could be deleted; call again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        "503":
+          description: there are more objects than one call can delete; call again
           content:
             application/json:
               schema:
@@ -60,11 +89,20 @@ paths:
   /obj/:
     get:
       summary: List objects
+      description: >-
+        Returns at most 1000 objects, ordered by key. After a full page, the next one follows with the last
+        returned key as `after`.
       operationId: listObjects
       parameters:
       - name: prefix
         in: query
         description: prefix to search for
+        required: false
+        schema:
+          type: string
+      - name: after
+        in: query
+        description: return only objects whose key comes after this one; it does not have to exist
         required: false
         schema:
           type: string

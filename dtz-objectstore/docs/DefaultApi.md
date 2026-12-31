@@ -52,6 +52,8 @@ Name | Type | Description  | Required | Notes
 > disable_service()
 disable the objectstore service, this operation removes all users from the storage and also deletes all content stored in the objectstore
 
+Deletes every object of the context and then takes the role `objectstore/admin` from everybody who holds it. This cannot be undone. Data that other services keep for the context, such as volumes, is not deleted. Only an admin of the context can call it. If it answers 502 or 503, a part of the objects is left; the next call continues.
+
 ### Parameters
 
 This endpoint does not need any parameter.
@@ -163,8 +165,10 @@ Name | Type | Description  | Required | Notes
 
 ## list_objects
 
-> Vec<models::ObjectMetadata> list_objects(prefix, x_dtz_realm)
+> Vec<models::ObjectMetadata> list_objects(prefix, after, x_dtz_realm)
 List objects
+
+Returns at most 1000 objects, ordered by key. After a full page, the next one follows with the last returned key as `after`.
 
 ### Parameters
 
@@ -172,6 +176,7 @@ List objects
 Name | Type | Description  | Required | Notes
 ------------- | ------------- | ------------- | ------------- | -------------
 **prefix** | Option<**String**> | prefix to search for |  |
+**after** | Option<**String**> | return only objects whose key comes after this one; it does not have to exist |  |
 **x_dtz_realm** | Option<**String**> | see docs https://downtozero.cloud/docs e.g. dtz-objectstore |  |
 
 ### Return type
